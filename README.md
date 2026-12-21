@@ -1,190 +1,347 @@
-# Current Code — Research Package
+# Federated Learning — Sybil & Malicious Client Detection
 
 **Detection of Sybil and Malicious Clients in Federated Learning Using Gradient-Based Feature Engineering**
 
-This folder is the research-paper codebase. There is **no web UI**. Every run writes tables, matrices, graphs, and round-by-round explanations you can cite or put in an appendix.
+Command-line research package: federated training, gradient-based anomaly detection, and paper-ready artefacts (tables, matrices, figures, round-by-round explanations). There is **no web UI**.
 
-It addresses the review feedback on the earlier “New Code” prototype:
-
-| Review ask | How this package answers it |
+| Review / demo need | How this project addresses it |
 |---|---|
-| Good accuracy / clear results, not a fancy UI | CLI + CSV/MD tables + PNG figures under `--out` |
-| Add another dataset and test | Built-in: MNIST, Fashion-MNIST, KMNIST, CIFAR-10, CIFAR-100; `compare` runs ≥3 |
-| Which client is Non-IID **without accessing data** | Default `non_iid.source = estimated` (output-layer bias → class skew) |
-| Why clients are removed; statistics / matrix | Feature + signal matrices per round; explanation text per client |
-| How the 4 gradient parameters change for attackers | `magnitude`, `variance`, `cosine`, `distance` logged raw + as anomaly scores |
-| Simple graphs / tables / matrices | `figures/`, `round_metrics.md`, `matrices/*.csv`, `explanations_all.txt` |
+| Clear metrics, not a fancy UI | CLI writes CSV/MD/PNG under `--out` |
+| Multiple datasets | MNIST, Fashion-MNIST, KMNIST, CIFAR-10, CIFAR-100 |
+| Non-IID without raw client data | Default `non_iid.source = estimated` (output-layer bias → class skew) |
+| Explain removals | Feature/signal matrices + `explanations_all.txt` per client |
+| Four gradient signals | `magnitude`, `variance`, `cosine`, `distance` logged and scored |
+| Graphs for report | `figures/`, `round_metrics.md`, `matrices/*.csv` |
 
-Core algorithms are the hardened detection stack (absolute scoring, additive Sybil evidence, bounded Non-IID tolerance, Sybil payloads). The packaging is research-first.
-
----
-
-## 1. Research claim in one sentence
-
-> An unusual gradient is **not** automatically malicious: Non-IID clients can look different for legitimate reasons. We estimate heterogeneity **without raw data**, give bounded tolerance to magnitude/distance anomalies, and remove a client only when multi-feature anomaly evidence (plus optional coordination) crosses a threshold.
+> **Quick start:** see **[INSTRUCTIONS.txt](./INSTRUCTIONS.txt)** for numbered install and run steps (suitable for submission checklists).
 
 ---
 
-## 2. How Non-IID is detected **without accessing client data**
+## Table of contents
 
-The server never sees images or labels. Default mode is **`estimated`**:
-
-1. Take the client’s **output-layer bias update** (already in the model delta).
-2. For cross-entropy, bias gradients relate to `(predicted_prob − local_class_frequency)`.
-3. Softmax-rescale the bias delta → approximate local class distribution.
-4. Compute **Jensen–Shannon divergence** vs the federation’s global class prior → Non-IID severity in `[0, 1]`.
-
-References / related ideas: weight-divergence measures of Non-IID (Zhao et al.), privacy-preserving Non-IID quantification via aggregated statistics / sketches (e.g. distribution sketches, encrypted CDFs), and model-update similarity as a heterogeneity signal. Our estimator is deliberately **lightweight and deployable**: it uses only the update the server already receives.
-
-| Source | Uses private labels? | Role in a paper |
-|---|---|---|
-| `estimated` (**default**) | No | Claimed deployable method |
-| `oracle` | Yes (simulation only) | Upper-bound / ablation |
-| `self_reported` | Client may lie | Attack-surface study |
-| `none` | N/A | Ablation: no Non-IID awareness |
-
-True JS divergence from the simulated partition is still **logged for evaluation** (`true_non_iid`) but is **not** fed into decisions when `source=estimated`.
+1. [Prerequisites](#1-prerequisites)
+2. [Project layout](#2-project-layout)
+3. [Installation](#3-installation)
+4. [Step-by-step execution](#4-step-by-step-execution)
+5. [Configuration](#5-configuration)
+6. [CLI reference](#6-cli-reference)
+7. [Output artefacts](#7-output-artefacts)
+8. [Research overview](#8-research-overview)
+9. [Suggested experiments](#9-suggested-experiments)
+10. [Troubleshooting](#10-troubleshooting)
 
 ---
 
-## 3. How removal works (the “matrix” story)
+## 1. Prerequisites
 
-Each round:
+| Requirement | Details |
+|---|---|
+| **Python** | 3.10 or newer (3.11–3.12 recommended) |
+| **pip** | Package installer (included with Python) |
+| **Virtual env** | Strongly recommended (`venv`) |
+| **Network** | First run downloads datasets via `torchvision` |
+| **GPU** | Optional; `device: auto` uses CUDA when available |
+| **Disk** | ~2 GB for env, datasets, and typical `results/` |
 
-1. Stack client updates → compute the **4 features** (and optional extras).
-2. Compare each feature to a **robust median reference** → per-signal anomaly scores (matrix: clients × signals).
-3. Apply **bounded Non-IID tolerance** to magnitude/distance only.
-4. Weighted sum → **base score**.
-5. Pairwise **cosine similarity matrix** → coordinated groups → additive coordination evidence.
-6. `final = clip(base + boost × coordination)`.
-7. If `final ≥ malicious_threshold` → `malicious` or `sybil` → **excluded from FedAvg**.
-8. `non_iid_benign` / `suspicious` / `benign` are **kept** by default.
+**Dependencies** (from `requirements.txt`):
 
-Artefacts:
+- `numpy` ≥ 1.24  
+- `torch` ≥ 2.0, `torchvision` ≥ 0.15  
+- `scikit-learn` ≥ 1.3  
+- `matplotlib` ≥ 3.7  
+- `pydantic` ≥ 2.6  
 
-- `matrices/feature_matrix_round_R.csv` — raw features  
-- `matrices/signal_matrix_round_R.csv` — anomaly scores after robust z / normalisation  
-- `matrices/similarity_round_R.csv` (+ PNG heatmap)  
-- `explanations/round_RR.txt` — prose reason for every client  
+No database, Docker, or Node.js is required.
 
 ---
 
-## 4. Install
+## 2. Project layout
+
+```
+Major Project Code/
+├── main.py              # CLI entry point
+├── requirements.txt
+├── README.md
+├── INSTRUCTIONS.txt     # Step-by-step run guide (plain text)
+├── configs/             # Example JSON run configs
+├── research/            # FL simulator + detection pipeline
+├── data/                # Created automatically (dataset cache)
+└── results/             # Created by experiments (--out)
+```
+
+**Pipeline (modules under `research/`):**
+
+```
+main.py → runner → datasets/data → client/attacks → features → detection
+       → aggregation → metrics → explain → report → compare / paper_suite
+```
+
+---
+
+## 3. Installation
+
+### 3.1 Open a terminal in the project root
+
+Folder that contains `main.py`.
+
+**Windows (PowerShell):**
+
+```powershell
+cd "C:\Users\HP\Desktop\Major Project\Final Documents\Major Project Code"
+```
+
+**Linux / macOS:**
 
 ```bash
-cd "Current Code"
-python -m venv .venv
-# Windows:
-.venv\Scripts\activate
-# Linux/macOS:
-# source .venv/bin/activate
+cd "/path/to/Major Project Code"
+```
 
+### 3.2 Create and activate a virtual environment
+
+```bash
+python -m venv .venv
+```
+
+| OS | Activate |
+|---|---|
+| Windows PowerShell | `.\.venv\Scripts\Activate.ps1` |
+| Windows CMD | `.venv\Scripts\activate.bat` |
+| Linux / macOS | `source .venv/bin/activate` |
+
+### 3.3 Install packages
+
+```bash
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-Datasets download automatically into `./data`.
+For a **CUDA-enabled** PyTorch build (faster CIFAR experiments), follow [pytorch.org](https://pytorch.org) for your platform, then install remaining packages from `requirements.txt` if needed. The code runs on **CPU** without changes.
+
+### 3.4 Verify
+
+```bash
+python main.py presets
+```
+
+You should see named presets (`quick_smoke`, `hidden_sybil`, …) with descriptions and no error trace.
+
+Datasets download on first use into `./data` (listed in `.gitignore`).
 
 ---
 
-## 5. Run
+## 4. Step-by-step execution
 
-### One experiment (recommended first)
+### Step A — Smoke test (fast wiring check)
+
+```bash
+python main.py run --preset quick_smoke --out ./results/smoke -v
+```
+
+Check `results/smoke/SUMMARY.md` and `results/smoke/figures/accuracy_loss.png`.
+
+### Step B — Primary demo (hidden Sybil)
 
 ```bash
 python main.py run --preset hidden_sybil --out ./results/hidden_sybil -v
 ```
 
-### Explicit dataset + privacy-preserving Non-IID
+### Step C — Dataset + privacy-preserving Non-IID
 
 ```bash
 python main.py run --dataset fashion_mnist --non-iid-source estimated --seed 42 --out ./results/fmnist -vv
 ```
 
-### Cross-dataset comparison (≥3 datasets)
+`cifar10` accepts the alias `sifaton` (same dataset).
+
+### Step D — JSON config
 
 ```bash
-python main.py compare --datasets mnist,fashion_mnist,cifar10 --num-rounds 8 --out ./results/compare
+python main.py run --config configs/sybil_and_noniid.json --out ./results/from_config -v
 ```
 
-Writes `comparison.md`, `comparison.csv`, `comparison.png`, plus a full report folder per dataset.
+Other samples: `configs/smoke_adaptive.json`, `configs/paper_sybil_noniid.json`.
 
-### Re-print explanations later
+### Step E — Cross-dataset comparison (≥3 datasets)
+
+```bash
+python main.py compare --datasets mnist,fashion_mnist,kmnist,cifar10 --num-rounds 8 --out ./results/compare
+```
+
+Produces `comparison.md`, `comparison.csv`, `comparison.png`, plus full per-dataset reports.
+
+### Step F — Full paper suite (long run)
+
+```bash
+python main.py paper_suite --out ./results/paper_suite
+```
+
+| Flag | Purpose |
+|---|---|
+| `--quick` | 3 rounds, 1 repeat — smoke only, not paper numbers |
+| `--skip-cifar` | Omit CIFAR-10 runs |
+| `--skip-compare` | Skip cross-dataset compare step |
+| `--repeats 3` | Multi-seed statistics (default 3) |
+
+Read `results/paper_suite/PAPER_MANIFEST.md` when finished.
+
+### Step G — Re-print explanations
 
 ```bash
 python main.py explain --events ./results/hidden_sybil/events.json --round 5
 ```
 
-### List presets / schema
+---
+
+## 5. Configuration
+
+All tunables live in a single **RunConfig** model (`research/config.py`). The CLI merges sources in this order:
+
+1. `--preset` (partial config from `research/presets.py`)  
+2. `--config` JSON file  
+3. Flags: `--dataset`, `--seed`, `--num-clients`, `--num-rounds`, `--non-iid-source`  
+4. `--set dotted.path=value` (JSON literals, e.g. `detection.threshold_mode=fixed`)
+
+**Inspect schema and defaults:**
 
 ```bash
-python main.py presets
 python main.py schema > schema.json
+python main.py defaults
 ```
+
+### Key settings
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `device` | `auto` | `cpu`, `cuda`, `mps`, or auto-detect |
+| `data.dataset` | `mnist` | Built-in name or `npz` / `image_folder` + `custom_path` |
+| `data.data_dir` | `./data` | Dataset cache directory |
+| `data.split` | `dirichlet` | `iid`, `shard`, or `dirichlet` heterogeneity |
+| `detection.non_iid.source` | `estimated` | No raw labels on server (deployable mode) |
+| `aggregation.filter_labels` | `malicious`, `sybil` | Removed from FedAvg each round |
+| `seed` | random if omitted | Fixed integer for reproducibility |
+| `repeats` | `1` | Multiple seeds → mean ± std in summary |
+
+**Non-IID sources:**
+
+| Source | Private labels? | Use |
+|---|---|---|
+| `estimated` | No | Default; paper claim |
+| `oracle` | Yes (simulation) | Upper bound / ablation |
+| `self_reported` | Client-supplied | Attack-surface study |
+| `none` | N/A | Ablation |
+
+**Custom data:**
+
+- `dataset: "npz"`, `custom_path: "/path/to/file.npz"` — arrays `x_train`, `y_train`, `x_test`, `y_test`  
+- `dataset: "image_folder"`, `custom_path: "/root"` — `train/<class>/` and `test/<class>/`
 
 ---
 
-## 6. What each output file is for
+## 6. CLI reference
 
-| Path | Use in the paper |
+```text
+python main.py run          # one experiment
+python main.py compare      # multi-dataset protocol
+python main.py paper_suite  # batch paper experiments
+python main.py presets      # list scenarios
+python main.py schema       # JSON schema
+python main.py defaults     # default RunConfig JSON
+python main.py explain      # explanations from events.json
+```
+
+**`run` options:** `--preset`, `--config`, `--dataset`, `--non-iid-source`, `--seed`, `--num-clients`, `--num-rounds`, `--set`, `--out`, `-v` / `-vv`
+
+**Named presets (use `python main.py presets` for full list):**
+
+| Preset | Role |
 |---|---|
-| `SUMMARY.md` / `summary.json` | Headline numbers |
-| `round_metrics.md` | Per-round accuracy, loss, P/R/F1/FPR table |
-| `client_decisions.csv` | Every client every round (features + scores + labels) |
-| `matrices/*` | Feature / signal / similarity / confusion matrices |
-| `explanations_all.txt` | “Why was client X flagged / kept?” |
+| `quick_smoke` | Fast wiring test |
+| `hidden_sybil` | Coordinated Sybil near consensus |
+| `no_attack_false_positives` | Control — every flag is FPR |
+| `extreme_heterogeneity` | Honest but severe Non-IID |
+| `loud_scaler`, `stealthy_label_flip`, `backdoor`, … | Attack-specific scenarios |
+| `legacy_baseline` | Older scoring behaviour for comparison |
+
+---
+
+## 7. Output artefacts
+
+| Path | Purpose |
+|---|---|
+| `INDEX.md` | Start here after a run |
+| `SUMMARY.md` / `summary.json` | Headline metrics, threshold justification |
+| `round_metrics.md` | Per-round accuracy, loss, P/R/F1/FPR |
+| `client_decisions.csv` | Per-client features, scores, labels |
+| `matrices/feature_matrix_round_*.csv` | Raw gradient features |
+| `matrices/signal_matrix_round_*.csv` | Anomaly scores |
+| `matrices/similarity_round_*.csv` (+ PNG) | Pairwise coordination |
+| `explanations_all.txt` | Natural-language reasons |
 | `figures/accuracy_loss.png` | Global learning curve |
-| `figures/detection_rates.png` | Detection recall / F1 / FPR |
-| `figures/heterogeneity_vs_score.png` | Core claim plot |
-| `figures/non_iid_estimated_vs_true.png` | Estimator fidelity (eval only) |
+| `figures/detection_rates.png` | Detection metrics |
+| `figures/heterogeneity_vs_score.png` | Core claim visualization |
+| `figures/non_iid_estimated_vs_true.png` | Estimator vs ground truth (eval) |
 | `events.json` | Full reproducible log |
 
----
-
-## 7. Pipeline (modules)
-
-```
-main.py
-  → research.runner          federated rounds
-  → research.datasets/data   MNIST / Fashion / KMNIST / CIFAR / custom
-  → research.client/attacks  local train + label-flip / scale / Sybil payload / …
-  → research.features        4(+n) gradient features + Non-IID estimate
-  → research.detection       PCA-ready features, K-Means (descriptive), Isolation Forest,
-                             multi-feature score, Non-IID tolerance, Sybil groups
-  → research.aggregation     FedAvg (or median / trimmed_mean / Krum) after filtering
-  → research.metrics         accuracy / F1 / detection P/R/F1 / FPR
-  → research.explain         human reasons
-  → research.report          tables, matrices, graphs
-  → research.compare         multi-dataset sweep
-```
-
-Classifications: `benign` | `non_iid_benign` | `suspicious` | `malicious` | `sybil`.  
-Only `malicious` and `sybil` are removed by default.
+**Classifications:** `benign` | `non_iid_benign` | `suspicious` | `malicious` | `sybil` — by default only `malicious` and `sybil` are excluded from aggregation.
 
 ---
 
-## 8. Suggested paper experiments
+## 8. Research overview
 
-1. **Control (no attackers):** `--preset no_attack_false_positives` — every flag is an FPR.  
-2. **Extreme Non-IID, no attackers:** `--preset extreme_heterogeneity` — does unusual-but-honest get punished?  
-3. **Hidden Sybil:** `--preset hidden_sybil` — coordination must add evidence.  
-4. **Cross-dataset:** `main.py compare` on MNIST / Fashion-MNIST / CIFAR-10.  
-5. **Ablation:** `--non-iid-source none` vs `estimated` vs `oracle` (same seed).
+### Claim (one sentence)
 
----
+An unusual gradient is **not** automatically malicious: Non-IID clients can differ legitimately. The server estimates heterogeneity **without raw data**, applies **bounded tolerance** to magnitude/distance anomalies, and removes a client only when multi-feature evidence (and optional coordination) crosses a threshold.
 
-## 9. Methodological honesty
+### Non-IID without client data (`estimated`)
 
-- Detection metrics use **simulated attacker IDs for evaluation only**; the detector never receives them.  
-- Bias-based Non-IID estimation is an **approximation** (momentum / multi-epoch blur). Report estimated-vs-true plots; do not claim perfect recovery of label distributions.  
-- Thresholds (`malicious_threshold=0.62`, Sybil similarity, etc.) should be justified with a threshold sweep / validation protocol for camera-ready claims.  
+1. Use the client’s **output-layer bias update** from the model delta.  
+2. For cross-entropy, bias gradients relate to `(predicted_prob − local_class_frequency)`.  
+3. Softmax-rescale → approximate local class distribution.  
+4. **Jensen–Shannon divergence** vs global prior → severity in `[0, 1]`.
+
+Ground-truth JS from the simulator is logged as `true_non_iid` for evaluation only; it is **not** used in decisions when `source=estimated`.
+
+### Per-round detection
+
+1. Stack updates → four (plus optional) gradient features.  
+2. Robust median reference → per-signal anomaly scores (clients × signals).  
+3. Bounded Non-IID tolerance on magnitude/distance.  
+4. Weighted sum → base score; cosine similarity → Sybil groups → coordination boost.  
+5. If `final ≥ malicious_threshold` → label `malicious` / `sybil` → excluded from FedAvg.
+
+### Methodological notes
+
+- Attacker IDs are for **evaluation metrics only**; the detector does not receive them.  
+- Bias-based Non-IID estimation is an **approximation** — use `non_iid_estimated_vs_true` plots.  
+- Thresholds should be justified with sweeps / validation for publication.  
 - This is a **research simulator**, not a production IDS.
 
 ---
 
-## 10. Relation to other folders
+## 9. Suggested experiments
 
-| Folder | Role |
+1. **Control:** `--preset no_attack_false_positives`  
+2. **Extreme honest Non-IID:** `--preset extreme_heterogeneity`  
+3. **Hidden Sybil:** `--preset hidden_sybil`  
+4. **Cross-dataset:** `main.py compare` on MNIST / Fashion-MNIST / CIFAR-10  
+5. **Ablation:** `--non-iid-source none` vs `estimated` vs `oracle` (same `--seed`)
+
+---
+
+## 10. Troubleshooting
+
+| Issue | Suggestion |
 |---|---|
-| `New code/` | Early linear prototype (MNIST-only, oracle Non-IID, Sybil payload bug) |
-| `fedsec/` + root `main.py` | Full simulator including optional web control panel |
-| **`Current Code/`** | **Use this for the paper** — same science, research outputs, no UI |
+| `python` not found | Install Python 3.10+ with PATH, or use `py -3.12` on Windows |
+| Cannot activate venv on PowerShell | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, or use CMD |
+| Slow runs | `quick_smoke`, `--quick` on `paper_suite`, `--num-rounds 5`, GPU, or `data.train_fraction` |
+| OOM | Lower `federation.batch_size` or `num_clients` via `--set` |
+| Dataset download fails | Retry; check network; cache is under `./data` |
+
+For a printable checklist, use **[INSTRUCTIONS.txt](./INSTRUCTIONS.txt)**.
+
+---
+
+## Licence / citation
+
+Use this codebase and generated artefacts in your major-project report and viva. Cite the methodology and datasets (MNIST, Fashion-MNIST, KMNIST, CIFAR) per your institution’s guidelines.

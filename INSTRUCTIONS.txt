@@ -1,0 +1,253 @@
+================================================================================
+  MAJOR PROJECT — EXECUTION INSTRUCTIONS
+  Detection of Sybil and Malicious Clients in Federated Learning Using
+  Gradient-Based Feature Engineering
+================================================================================
+
+This file is a plain-text, step-by-step guide to install software, configure
+the environment, and run the research simulator. For research background and
+output descriptions, see README.md in the same folder.
+
+--------------------------------------------------------------------------------
+1. REQUIRED SOFTWARE AND TOOLS
+--------------------------------------------------------------------------------
+
+  Component              | Minimum / notes
+  -----------------------+------------------------------------------------------
+  Operating system       | Windows 10/11, Linux, or macOS
+  Python                 | 3.10 or newer (3.11–3.12 tested)
+  pip                    | Bundled with Python; upgrade if needed
+  Internet (first run)   | Downloads MNIST, Fashion-MNIST, KMNIST, CIFAR-10/100
+  GPU (optional)         | NVIDIA CUDA for faster CIFAR runs; CPU works everywhere
+  Disk space             | ~2 GB for datasets + virtual environment + results
+
+  Python libraries (installed via requirements.txt):
+    numpy, torch, torchvision, scikit-learn, matplotlib, pydantic
+
+  No web server, database, or Docker is required. There is no graphical UI.
+
+--------------------------------------------------------------------------------
+2. PROJECT FOLDER LAYOUT
+--------------------------------------------------------------------------------
+
+  Major Project Code/
+    main.py              Entry point (all commands start here)
+    requirements.txt     Python dependencies
+    README.md            Full documentation
+    INSTRUCTIONS.txt     This file
+    research/            Federated learning + detection implementation
+    configs/             Example JSON run configurations
+    data/                Auto-created; cached datasets (ignored by git)
+    results/             Auto-created; experiment outputs
+
+--------------------------------------------------------------------------------
+3. INSTALLATION (STEP BY STEP)
+--------------------------------------------------------------------------------
+
+  STEP 3.1  Open a terminal (Command Prompt, PowerShell, or bash).
+
+  STEP 3.2  Change to the project root (folder containing main.py):
+
+            Windows (PowerShell) example:
+              cd "C:\Users\HP\Desktop\Major Project\Final Documents\Major Project Code"
+
+            Linux / macOS example:
+              cd "/path/to/Major Project Code"
+
+  STEP 3.3  Create a virtual environment (recommended):
+
+            python -m venv .venv
+
+  STEP 3.4  Activate the virtual environment:
+
+            Windows (PowerShell):
+              .\.venv\Scripts\Activate.ps1
+
+            Windows (Command Prompt):
+              .venv\Scripts\activate.bat
+
+            Linux / macOS:
+              source .venv/bin/activate
+
+            You should see (.venv) in your prompt.
+
+  STEP 3.5  Upgrade pip (optional but recommended):
+
+            python -m pip install --upgrade pip
+
+  STEP 3.6  Install dependencies:
+
+            pip install -r requirements.txt
+
+            For GPU on Windows/Linux, you may install a CUDA-enabled PyTorch
+            wheel from https://pytorch.org if the default CPU build is too slow.
+            The project runs correctly on CPU.
+
+  STEP 3.7  Verify installation:
+
+            python main.py presets
+
+            Expected: a list of named experiment presets (quick_smoke,
+            hidden_sybil, etc.) with short descriptions. No error stack trace.
+
+--------------------------------------------------------------------------------
+4. CONFIGURATION (OVERVIEW)
+--------------------------------------------------------------------------------
+
+  A. Environment
+     - No .env file is required.
+     - Datasets are stored under ./data (created on first download).
+     - Results are written to paths you pass with --out (default ./results/...).
+
+  B. Device (CPU / GPU)
+     - Default: device = "auto" (uses CUDA if available, else CPU).
+     - Force CPU in JSON config:  "device": "cpu"
+     - Or CLI override:  --set device=cpu
+
+  C. JSON configuration file
+     - Full schema:  python main.py schema > schema.json
+     - Defaults:     python main.py defaults
+     - Example:      configs/smoke_adaptive.json
+
+  D. Important detection default
+     - non_iid.source = "estimated"  (privacy-preserving; no client raw data)
+     - Alternatives: oracle, self_reported, none (see README.md)
+
+  E. Reproducibility
+     - Set a fixed seed:  --seed 42  or  "seed": 42  in JSON
+     - Multiple seeds:    "repeats": 3  in JSON
+
+--------------------------------------------------------------------------------
+5. RUNNING THE PROJECT (STEP BY STEP)
+--------------------------------------------------------------------------------
+
+  STEP 5.1  Quick smoke test (~1–3 minutes on CPU)
+
+            python main.py run --preset quick_smoke --out ./results/smoke -v
+
+            On success, open:
+              results/smoke/SUMMARY.md
+              results/smoke/figures/accuracy_loss.png
+
+  STEP 5.2  Recommended first research run (hidden Sybil scenario)
+
+            python main.py run --preset hidden_sybil --out ./results/hidden_sybil -v
+
+  STEP 5.3  Run with explicit dataset and estimated Non-IID
+
+            python main.py run --dataset fashion_mnist --non-iid-source estimated ^
+              --seed 42 --out ./results/fmnist -vv
+
+            (Use ^ for line continuation in Windows CMD; use \ on bash.)
+
+  STEP 5.4  Run from a JSON config file
+
+            python main.py run --config configs/sybil_and_noniid.json ^
+              --out ./results/from_config -v
+
+  STEP 5.5  Cross-dataset comparison (paper table; longer run)
+
+            python main.py compare --datasets mnist,fashion_mnist,cifar10 ^
+              --num-rounds 8 --out ./results/compare
+
+            Outputs: comparison.md, comparison.csv, comparison.png, plus
+            per-dataset subfolders.
+
+  STEP 5.6  Full paper experiment suite (long; hours on CPU)
+
+            python main.py paper_suite --out ./results/paper_suite
+
+            Faster dry run (NOT for final paper numbers):
+
+            python main.py paper_suite --quick --out ./results/paper_suite_quick
+
+            Skip CIFAR to save time:
+
+            python main.py paper_suite --skip-cifar --out ./results/paper_suite_no_cifar
+
+  STEP 5.7  Re-print explanations from a saved run
+
+            python main.py explain --events ./results/hidden_sybil/events.json --round 5
+
+--------------------------------------------------------------------------------
+6. CLI COMMAND REFERENCE
+--------------------------------------------------------------------------------
+
+  python main.py run          Single experiment + paper artefacts
+  python main.py compare      Same protocol on multiple datasets
+  python main.py paper_suite  Batch of paper experiments + manifest
+  python main.py presets      List named scenarios
+  python main.py schema       Export JSON schema for RunConfig
+  python main.py defaults     Print default configuration JSON
+  python main.py explain      Human-readable reasons from events.json
+
+  Common flags for "run":
+    --preset NAME
+    --config PATH.json
+    --dataset mnist|fashion_mnist|kmnist|cifar10|cifar100  (cifar10 alias: sifaton)
+    --non-iid-source estimated|oracle|self_reported|none
+    --seed INT
+    --num-clients INT
+    --num-rounds INT
+    --set dotted.path=value   (JSON value; strings unquoted)
+    --out DIRECTORY
+    -v / -vv                  Verbose per-client logs
+
+--------------------------------------------------------------------------------
+7. WHERE TO FIND RESULTS
+--------------------------------------------------------------------------------
+
+  After "run", the output folder typically contains:
+
+    INDEX.md                 Navigation index
+    SUMMARY.md               Headline metrics and threshold justification
+    summary.json             Machine-readable summary
+    round_metrics.md         Per-round accuracy and detection stats
+    client_decisions.csv     All clients, all rounds
+    events.json              Full reproducible event log
+    explanations_all.txt     Why each client was flagged or kept
+    explanations/round_*.txt Per-round prose
+    matrices/*.csv           Feature, signal, similarity matrices per round
+    figures/*.png            Accuracy, detection, heterogeneity plots
+
+  After "paper_suite", also read:
+
+    results/paper_suite/PAPER_MANIFEST.md
+
+--------------------------------------------------------------------------------
+8. TROUBLESHOOTING
+--------------------------------------------------------------------------------
+
+  Problem: "python" not found
+    Fix: Install Python 3.10+ and tick "Add Python to PATH", or use py -3.12
+
+  Problem: pip install fails for torch
+    Fix: Install PyTorch per https://pytorch.org for your OS/CUDA version
+
+  Problem: PowerShell blocks script activation
+    Fix: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+         Or use Command Prompt: .venv\Scripts\activate.bat
+
+  Problem: Dataset download timeout
+    Fix: Retry; ensure firewall allows HTTPS; data caches under ./data
+
+  Problem: Run is very slow
+    Fix: Use --preset quick_smoke or --quick with paper_suite; use GPU;
+         reduce rounds: --num-rounds 5; or --set data.train_fraction=0.2
+
+  Problem: Out of memory
+    Fix: --set federation.batch_size=16  or  device=cpu  with smaller clients
+
+--------------------------------------------------------------------------------
+9. SUGGESTED DEMONSTRATION SEQUENCE (FOR VIVA / REVIEW)
+--------------------------------------------------------------------------------
+
+  1. python main.py presets
+  2. python main.py run --preset no_attack_false_positives --out ./results/demo_control -v
+  3. python main.py run --preset hidden_sybil --out ./results/demo_sybil -v
+  4. Show SUMMARY.md, heterogeneity_vs_score.png, explanations_all.txt
+  5. (Optional) python main.py compare --datasets mnist,fashion_mnist,kmnist --num-rounds 5 --out ./results/demo_compare
+
+================================================================================
+End of instructions. Last updated: December 2025.
+================================================================================
