@@ -1,0 +1,5978 @@
+[
+  {
+    "type": "run_started",
+    "seeds": [
+      42
+    ],
+    "config": {
+      "name": "control_kmnist",
+      "seed": 42,
+      "repeats": 1,
+      "device": "auto",
+      "federation": {
+        "num_clients": 20,
+        "num_rounds": 3,
+        "local_epochs": 1,
+        "batch_size": 32,
+        "lr": 0.01,
+        "momentum": 0.9,
+        "weight_decay": 0.0,
+        "client_fraction": 1.0
+      },
+      "data": {
+        "dataset": "kmnist",
+        "data_dir": "./data",
+        "custom_path": null,
+        "num_classes": null,
+        "mean": null,
+        "std": null,
+        "split": "dirichlet",
+        "shards_per_client": 2,
+        "dirichlet_alpha": 0.5,
+        "dirichlet_alpha_min": 0.02,
+        "dirichlet_alpha_max": 5.0,
+        "size_skew": 0.5,
+        "min_samples_per_client": 32,
+        "train_fraction": 1.0,
+        "test_fraction": 1.0,
+        "test_batch_size": 512
+      },
+      "model": {
+        "architecture": "cnn",
+        "hidden": 128,
+        "conv_channels": [
+          16,
+          32
+        ],
+        "dropout": 0.25
+      },
+      "attacks": {
+        "specs": [],
+        "assignment": "random",
+        "attacker_heterogeneity": "any"
+      },
+      "detection": {
+        "enabled": true,
+        "reference": "median",
+        "trim_ratio": 0.2,
+        "features": [
+          "magnitude",
+          "variance",
+          "cosine",
+          "distance"
+        ],
+        "normalization": "robust_absolute",
+        "z_cap": 6.0,
+        "weights": {
+          "magnitude": 0.22,
+          "variance": 0.12,
+          "cosine": 0.16,
+          "distance": 0.32,
+          "sign_agreement": 0.0,
+          "layer_ratio": 0.0,
+          "isolation_forest": 0.18,
+          "kmeans": 0.0
+        },
+        "malicious_threshold": 0.55,
+        "suspicious_threshold": 0.4,
+        "threshold_mode": "adaptive",
+        "adaptive_score_z": 2.0,
+        "malicious_threshold_floor": 0.45,
+        "malicious_threshold_cap": 0.7,
+        "malicious_threshold_reason": "Adaptive score threshold (median + 2.0 robust \u03c3), clipped to [0.45, 0.70]. Chosen instead of a stringent fixed 0.62 so the cut tracks each round's score scale across MNIST / Fashion-MNIST / KMNIST / CIFAR-10, keeps honest Non-IID clients below the malicious line, and still removes coordinated Sybil / high-anomaly attackers. Floor 0.45 avoids flagging everyone in a quiet round; cap 0.70 prevents the rule from becoming lax when scores inflate.",
+        "suspicious_threshold_reason": "Suspicious band sits at 75% of the effective malicious cut (or the configured suspicious_threshold under fixed mode). These clients are logged but not removed by default, so a softer watch-list does not harm FedAvg accuracy.",
+        "memory": 0.0,
+        "projection": {
+          "mode": "auto",
+          "dim": 2048,
+          "auto_threshold": 150,
+          "seed": 12345
+        },
+        "non_iid": {
+          "source": "estimated",
+          "tolerance_factor": 0.45,
+          "tolerance_applies_to": [
+            "distance",
+            "magnitude"
+          ],
+          "benign_label_threshold": 0.2,
+          "max_tolerance": 0.45
+        },
+        "kmeans": {
+          "enabled": true,
+          "n_clusters": 2,
+          "n_init": 20,
+          "use_in_score": false
+        },
+        "isolation_forest": {
+          "enabled": true,
+          "contamination": 0.15,
+          "n_estimators": 300,
+          "max_samples": "auto",
+          "anomaly_span": 0.2
+        },
+        "sybil": {
+          "enabled": true,
+          "similarity_threshold": 0.95,
+          "min_group_size": 2,
+          "mode": "group_evidence",
+          "tightness_weight": 0.6,
+          "boost": 0.8,
+          "saturation_size": 3,
+          "similarity_mode": "adaptive",
+          "adaptive_z": 2.5,
+          "similarity_threshold_reason": "Sybil edge threshold is adaptive (median + 2.5 robust \u03c3 of off-diagonal pairwise cosines). Fixed 0.95 is dataset-/split-dependent and too stringent under Non-IID FL; 2.5\u03c3 keeps honest chance pairs below the cut while linking copy-groups."
+        }
+      },
+      "aggregation": {
+        "method": "fedavg",
+        "trim_ratio": 0.2,
+        "krum_f": 2,
+        "server_lr": 1.0,
+        "weight_by_samples": true,
+        "filter_labels": [
+          "malicious",
+          "sybil"
+        ],
+        "max_filter_fraction": 0.5
+      },
+      "output": {
+        "include_client_detail": true
+      }
+    }
+  },
+  {
+    "type": "seed_started",
+    "seed": 42,
+    "device": "cpu",
+    "repeat": 0
+  },
+  {
+    "type": "setup",
+    "seed": 42,
+    "federation": {
+      "num_clients": 20,
+      "num_rounds": 3,
+      "client_fraction": 1.0,
+      "participants_per_round": 20,
+      "local_epochs": 1,
+      "batch_size": 32,
+      "lr": 0.01
+    },
+    "dataset": {
+      "name": "kmnist",
+      "display_name": "Kuzushiji-MNIST (KMNIST)",
+      "description": "Cursive Japanese character recognition with MNIST-compatible 28\u00d728 greyscale images, 10 classes, 60k train / 10k test. Within-class stroke variation is much larger than Arabic digits.",
+      "channels": 1,
+      "image_size": 28,
+      "num_classes": 10,
+      "train_samples": 59989,
+      "difficulty": "medium",
+      "accuracy_notes": "Accuracy drops relative to MNIST because Kuzushiji glyphs have high within-class stroke diversity. The same shallow CNN and single local epoch therefore underfit more easily, especially under Dirichlet label skew where some clients never see certain characters.",
+      "split": "dirichlet",
+      "dirichlet_alpha_min": 0.02,
+      "dirichlet_alpha_max": 5.0,
+      "size_skew": 0.5,
+      "train_fraction": 1.0
+    },
+    "threshold_policy": {
+      "mode": "adaptive",
+      "configured_malicious": 0.55,
+      "configured_suspicious": 0.4,
+      "adaptive_score_z": 2.0,
+      "malicious_floor": 0.45,
+      "malicious_cap": 0.7,
+      "malicious_reason": "Adaptive score threshold (median + 2.0 robust \u03c3), clipped to [0.45, 0.70]. Chosen instead of a stringent fixed 0.62 so the cut tracks each round's score scale across MNIST / Fashion-MNIST / KMNIST / CIFAR-10, keeps honest Non-IID clients below the malicious line, and still removes coordinated Sybil / high-anomaly attackers. Floor 0.45 avoids flagging everyone in a quiet round; cap 0.70 prevents the rule from becoming lax when scores inflate.",
+      "suspicious_reason": "Suspicious band sits at 75% of the effective malicious cut (or the configured suspicious_threshold under fixed mode). These clients are logged but not removed by default, so a softer watch-list does not harm FedAvg accuracy.",
+      "sybil_similarity_mode": "adaptive",
+      "sybil_adaptive_z": 2.5,
+      "sybil_similarity_reason": "Sybil edge threshold is adaptive (median + 2.5 robust \u03c3 of off-diagonal pairwise cosines). Fixed 0.95 is dataset-/split-dependent and too stringent under Non-IID FL; 2.5\u03c3 keeps honest chance pairs below the cut while linking copy-groups."
+    },
+    "clients": [
+      {
+        "client_id": 0,
+        "role": "benign",
+        "is_malicious": false,
+        "sybil_group": null,
+        "num_samples": 4382,
+        "true_non_iid_severity": 0.1647,
+        "label_distribution": [
+          0.0637,
+          0.16,
+          0.0002,
+          0.1693,
+          0.0155,
+          0.0598,
+          0.0116,
+          0.2364,
+          0.0552,
+          0.2282
+        ],
+        "active_rounds": [
+          1,
+          3
+        ]
+      },
+      {
+        "client_id": 1,
+        "role": "benign",
+        "is_malicious": false,
+        "sybil_group": null,
+        "num_samples": 2169,
+        "true_non_iid_severity": 0.7173,
+        "label_distribution": [
+          0.0,
+          0.0005,
+          0.0,
+          0.0023,
+          0.0124,
+          0.0,
+          0.0,
+          0.0,
+          0.0009,
+          0.9839
+        ],
+        "active_rounds": [
+          1,
+          3
+        ]
+      },
+      {
+        "client_id": 2,
+        "role": "benign",
+        "is_malicious": false,
+        "sybil_group": null,
+        "num_samples": 5562,
+        "true_non_iid_severity": 0.2516,
+        "label_distribution": [
+          0.132,
+          0.0004,
+          0.4489,
+          0.021,
+          0.0002,
+          0.0502,
+          0.005,
+          0.1233,
+          0.1224,
+          0.0965
+        ],
+        "active_rounds": [
+          1,
+          3
+        ]
+      },
+      {
+        "client_id": 3,
+        "role": "benign",
+        "is_malicious": false,
+        "sybil_group": null,
+        "num_samples": 4862,
+        "true_non_iid_severity": 0.103,
+        "label_distribution": [
+          0.3348,
+          0.0956,
+          0.0504,
+          0.0777,
+          0.0123,
+          0.1195,
+          0.0276,
+          0.0642,
+          0.1037,
+          0.1142
+        ],
+        "active_rounds": [
+          1,
+          3
+        ]
+      },
+      {
+        "client_id": 4,
+        "role": "benign",
+        "is_malicious": false,
+        "sybil_group": null,
+        "num_samples": 3497,
+        "true_non_iid_severity": 0.1654,
+        "label_distribution": [
+          0.1581,
+          0.0057,
+          0.0255,
+          0.0723,
+          0.1081,
+          0.2857,
+          0.1556,
+          0.0255,
+          0.1619,
+          0.0017
+        ],
+        "active_rounds": [
+          1,
+          3
+        ]
+      },
+      {
+        "client_id": 5,
+        "role": "benign",
+        "is_malicious": false,
+        "sybil_group": null,
+        "num_samples": 1665,
+        "true_non_iid_severity": 0.0334,
+        "label_distribution": [
+          0.1315,
+          0.1255,
+          0.0571,
+          0.1207,
+          0.1808,
+          0.1225,
+          0.0408,
+          0.0547,
+          0.0667,
+          0.0997
+        ],
+        "active_rounds": [
+          1,
+          3
+        ]
+      },
+      {
+        "client_id": 6,
+        "role": "benign",
+        "is_malicious": false,
+        "sybil_group": null,
+        "num_samples": 4084,
+        "true_non_iid_severity": 0.1754,
+        "label_distribution": [
+          0.0215,
+          0.0862,
+          0.1168,
+          0.05,
+          0.0,
+          0.001,
+          0.1263,
+          0.1261,
+          0.3323,
+          0.1398
+        ],
+        "active_rounds": [
+          1,
+          3
+        ]
+      },
+      {
+        "client_id": 7,
+        "role": "benign",
+        "is_malicious": false,
+        "sybil_group": null,
+        "num_samples": 2829,
+        "true_non_iid_severity": 0.2468,
+        "label_distribution": [
+          0.0042,
+          0.0368,
+          0.006,
+          0.0718,
+          0.0223,
+          0.0308,
+          0.3079,
+          0.0088,
+          0.2054,
+          0.3061
+        ],
+        "active_rounds": [
+          1,
+          3
+        ]
+      },
+      {
+        "client_id": 8,
+        "role": "benign",
+        "is_malicious": false,
+        "sybil_group": null,
+        "num_samples": 2806,
+        "true_non_iid_severity": 0.0362,
+        "label_distribution": [
+          0.0884,
+          0.1058,
+          0.0538,
+          0.1219,
+          0.1365,
+          0.1582,
+          0.0584,
+          0.0442,
+          0.1739,
+          0.0588
+        ],
+        "active_rounds": [
+          1,
+          3
+        ]
+      },
+      {
+        "client_id": 9,
+        "role": "benign",
+        "is_malicious": false,
+        "sybil_group": null,
+        "num_samples": 2840,
+        "true_non_iid_severity": 0.2002,
+        "label_distribution": [
+          0.0261,
+          0.1553,
+          0.3218,
+          0.0465,
+          0.0496,
+          0.0465,
+          0.0613,
+          0.012,
+          0.281,
+          0.0
+        ],
+        "active_rounds": [
+          1,
+          3
+        ]
+      },
+      {
+        "client_id": 10,
+        "role": "benign",
+        "is_malicious": false,
+        "sybil_group": null,
+        "num_samples": 2696,
+        "true_non_iid_severity": 0.1122,
+        "label_distribution": [
+          0.0935,
+          0.2092,
+          0.1168,
+          0.0538,
+          0.2659,
+          0.0512,
+          0.092,
+          0.0508,
+          0.0668,
+          0.0
+        ],
+        "active_rounds": [
+          1,
+          3
+        ]
+      },
+      {
+        "client_id": 11,
+        "role": "benign",
+        "is_malicious": false,
+        "sybil_group": null,
+        "num_samples": 1775,
+        "true_non_iid_severity": 0.2541,
+        "label_distribution": [
+          0.0496,
+          0.0,
+          0.2896,
+          0.0011,
+          0.1865,
+          0.0901,
+          0.093,
+          0.0141,
+          0.2761,
+          0.0
+        ],
+        "active_rounds": [
+          1,
+          3
+        ]
+      },
+      {
+        "client_id": 12,
+        "role": "benign",
+        "is_malicious": false,
+        "sybil_group": null,
+        "num_samples": 1283,
+        "true_non_iid_severity": 0.6876,
+        "label_distribution": [
+          0.0,
+          0.9462,
+          0.0,
+          0.0,
+          0.0,
+          0.053,
+          0.0008,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "active_rounds": [
+          1,
+          3
+        ]
+      },
+      {
+        "client_id": 13,
+        "role": "benign",
+        "is_malicious": false,
+        "sybil_group": null,
+        "num_samples": 1157,
+        "true_non_iid_severity": 0.461,
+        "label_distribution": [
+          0.0,
+          0.3786,
+          0.0424,
+          0.0,
+          0.4564,
+          0.1227,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "active_rounds": [
+          1,
+          3
+        ]
+      },
+      {
+        "client_id": 14,
+        "role": "benign",
+        "is_malicious": false,
+        "sybil_group": null,
+        "num_samples": 3179,
+        "true_non_iid_severity": 0.2199,
+        "label_distribution": [
+          0.0447,
+          0.1516,
+          0.0428,
+          0.4174,
+          0.0909,
+          0.0208,
+          0.1469,
+          0.0849,
+          0.0,
+          0.0
+        ],
+        "active_rounds": [
+          1,
+          3
+        ]
+      },
+      {
+        "client_id": 15,
+        "role": "benign",
+        "is_malicious": false,
+        "sybil_group": null,
+        "num_samples": 814,
+        "true_non_iid_severity": 0.7501,
+        "label_distribution": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0025,
+          0.0,
+          0.0,
+          0.9975,
+          0.0,
+          0.0
+        ],
+        "active_rounds": [
+          1,
+          3
+        ]
+      },
+      {
+        "client_id": 16,
+        "role": "benign",
+        "is_malicious": false,
+        "sybil_group": null,
+        "num_samples": 3936,
+        "true_non_iid_severity": 0.1942,
+        "label_distribution": [
+          0.0269,
+          0.1029,
+          0.0224,
+          0.0569,
+          0.2787,
+          0.2195,
+          0.1484,
+          0.1443,
+          0.0,
+          0.0
+        ],
+        "active_rounds": [
+          1,
+          3
+        ]
+      },
+      {
+        "client_id": 17,
+        "role": "benign",
+        "is_malicious": false,
+        "sybil_group": null,
+        "num_samples": 3526,
+        "true_non_iid_severity": 0.2594,
+        "label_distribution": [
+          0.0102,
+          0.0865,
+          0.1168,
+          0.0301,
+          0.4577,
+          0.0269,
+          0.1773,
+          0.0944,
+          0.0,
+          0.0
+        ],
+        "active_rounds": [
+          1,
+          3
+        ]
+      },
+      {
+        "client_id": 18,
+        "role": "benign",
+        "is_malicious": false,
+        "sybil_group": null,
+        "num_samples": 2353,
+        "true_non_iid_severity": 0.427,
+        "label_distribution": [
+          0.5032,
+          0.0,
+          0.0,
+          0.2733,
+          0.0,
+          0.1645,
+          0.0463,
+          0.0127,
+          0.0,
+          0.0
+        ],
+        "active_rounds": [
+          1,
+          3
+        ]
+      },
+      {
+        "client_id": 19,
+        "role": "benign",
+        "is_malicious": false,
+        "sybil_group": null,
+        "num_samples": 4574,
+        "true_non_iid_severity": 0.3289,
+        "label_distribution": [
+          0.078,
+          0.0,
+          0.0,
+          0.2134,
+          0.0,
+          0.2379,
+          0.2735,
+          0.1972,
+          0.0,
+          0.0
+        ],
+        "active_rounds": [
+          1,
+          3
+        ]
+      }
+    ],
+    "true_malicious": [],
+    "num_attackers": 0,
+    "num_honest_clients": 20,
+    "sybil_groups": {},
+    "global_label_distribution": [
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "non_iid_spread": {
+      "min": 0.0334,
+      "max": 0.7501,
+      "mean": 0.2894,
+      "std": 0.2087
+    },
+    "repeat": 0
+  },
+  {
+    "type": "round",
+    "seed": 42,
+    "round": 1,
+    "participants": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "flagged": [],
+    "trusted_count": 20,
+    "detection": {
+      "true_positives": 0,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "true_negatives": 20,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "false_positive_rate": 0.0,
+      "accuracy": 1.0
+    },
+    "global": {
+      "accuracy": 0.5662,
+      "loss": 1.4691089324951172,
+      "macro_f1": 0.5562125322743278
+    },
+    "backdoor_success_rate": null,
+    "sybil_groups_found": [],
+    "elapsed": 70.61,
+    "clients": [
+      {
+        "client_id": 0,
+        "classification": "benign",
+        "score": 0.1207,
+        "base_score": 0.1207,
+        "non_iid_used": 0.1421,
+        "non_iid": 0.1421,
+        "true_non_iid": 0.1647,
+        "tolerance": 0.064,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 3.539728,
+          "variance": 6.1e-05,
+          "cosine": 0.615011,
+          "distance": 2.87306
+        },
+        "signals": {
+          "magnitude": 0.137,
+          "variance": 0.1557,
+          "cosine": 0.0,
+          "distance": 0.2463,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.1283,
+          "variance": 0.1557,
+          "cosine": 0.0,
+          "distance": 0.2305,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 1,
+        "classification": "non_iid_benign",
+        "score": 0.3265,
+        "base_score": 0.3265,
+        "non_iid_used": 0.3499,
+        "non_iid": 0.3499,
+        "true_non_iid": 0.7173,
+        "tolerance": 0.1575,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 1.558231,
+          "variance": 1.1e-05,
+          "cosine": -0.046329,
+          "distance": 2.209398
+        },
+        "signals": {
+          "magnitude": 0.2468,
+          "variance": 0.1954,
+          "cosine": 1.0,
+          "distance": 0.0169,
+          "isolation_forest": 0.5153
+        },
+        "adjusted_signals": {
+          "magnitude": 0.208,
+          "variance": 0.1954,
+          "cosine": 1.0,
+          "distance": 0.0142,
+          "isolation_forest": 0.5153
+        },
+        "kmeans_cluster": 1
+      },
+      {
+        "client_id": 2,
+        "classification": "non_iid_benign",
+        "score": 0.2412,
+        "base_score": 0.2412,
+        "non_iid_used": 0.2526,
+        "non_iid": 0.2526,
+        "true_non_iid": 0.2516,
+        "tolerance": 0.1137,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 3.728753,
+          "variance": 6.7e-05,
+          "cosine": 0.533337,
+          "distance": 3.192442
+        },
+        "signals": {
+          "magnitude": 0.1736,
+          "variance": 0.2029,
+          "cosine": 0.0684,
+          "distance": 0.3729,
+          "isolation_forest": 0.3683
+        },
+        "adjusted_signals": {
+          "magnitude": 0.1539,
+          "variance": 0.2029,
+          "cosine": 0.0684,
+          "distance": 0.3305,
+          "isolation_forest": 0.3683
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 3,
+        "classification": "benign",
+        "score": 0.2061,
+        "base_score": 0.2061,
+        "non_iid_used": 0.1108,
+        "non_iid": 0.1108,
+        "true_non_iid": 0.103,
+        "tolerance": 0.0499,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 3.79502,
+          "variance": 7e-05,
+          "cosine": 0.654092,
+          "distance": 3.035388
+        },
+        "signals": {
+          "magnitude": 0.1865,
+          "variance": 0.2202,
+          "cosine": 0.0,
+          "distance": 0.3107,
+          "isolation_forest": 0.2571
+        },
+        "adjusted_signals": {
+          "magnitude": 0.1772,
+          "variance": 0.2202,
+          "cosine": 0.0,
+          "distance": 0.2952,
+          "isolation_forest": 0.2571
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 4,
+        "classification": "benign",
+        "score": 0.0504,
+        "base_score": 0.0504,
+        "non_iid_used": 0.1843,
+        "non_iid": 0.1843,
+        "true_non_iid": 0.1654,
+        "tolerance": 0.0829,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 3.228306,
+          "variance": 5e-05,
+          "cosine": 0.680655,
+          "distance": 2.466933
+        },
+        "signals": {
+          "magnitude": 0.0767,
+          "variance": 0.0827,
+          "cosine": 0.0,
+          "distance": 0.0852,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.0703,
+          "variance": 0.0827,
+          "cosine": 0.0,
+          "distance": 0.0782,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 5,
+        "classification": "benign",
+        "score": 0.2266,
+        "base_score": 0.2266,
+        "non_iid_used": 0.1588,
+        "non_iid": 0.1588,
+        "true_non_iid": 0.0334,
+        "tolerance": 0.0715,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.211508,
+          "variance": 2.4e-05,
+          "cosine": 0.785163,
+          "distance": 1.390538
+        },
+        "signals": {
+          "magnitude": 0.1203,
+          "variance": 0.1082,
+          "cosine": 0.0,
+          "distance": 0.3416,
+          "isolation_forest": 0.4863
+        },
+        "adjusted_signals": {
+          "magnitude": 0.1117,
+          "variance": 0.1082,
+          "cosine": 0.0,
+          "distance": 0.3172,
+          "isolation_forest": 0.4863
+        },
+        "kmeans_cluster": 1
+      },
+      {
+        "client_id": 6,
+        "classification": "benign",
+        "score": 0.127,
+        "base_score": 0.127,
+        "non_iid_used": 0.1979,
+        "non_iid": 0.1979,
+        "true_non_iid": 0.1754,
+        "tolerance": 0.0891,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 3.510247,
+          "variance": 5.9e-05,
+          "cosine": 0.562998,
+          "distance": 2.940591
+        },
+        "signals": {
+          "magnitude": 0.1313,
+          "variance": 0.1483,
+          "cosine": 0.0205,
+          "distance": 0.2731,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.1196,
+          "variance": 0.1483,
+          "cosine": 0.0205,
+          "distance": 0.2487,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 7,
+        "classification": "benign",
+        "score": 0.0328,
+        "base_score": 0.0328,
+        "non_iid_used": 0.1608,
+        "non_iid": 0.1608,
+        "true_non_iid": 0.2468,
+        "tolerance": 0.0724,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.58082,
+          "variance": 3.2e-05,
+          "cosine": 0.56382,
+          "distance": 2.131881
+        },
+        "signals": {
+          "magnitude": 0.0487,
+          "variance": 0.047,
+          "cosine": 0.0192,
+          "distance": 0.0476,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.0452,
+          "variance": 0.047,
+          "cosine": 0.0192,
+          "distance": 0.0442,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 1
+      },
+      {
+        "client_id": 8,
+        "classification": "benign",
+        "score": 0.0288,
+        "base_score": 0.0288,
+        "non_iid_used": 0.1473,
+        "non_iid": 0.1473,
+        "true_non_iid": 0.0362,
+        "tolerance": 0.0663,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 3.170575,
+          "variance": 4.8e-05,
+          "cosine": 0.732593,
+          "distance": 2.311118
+        },
+        "signals": {
+          "magnitude": 0.0655,
+          "variance": 0.0696,
+          "cosine": 0.0,
+          "distance": 0.0235,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.0612,
+          "variance": 0.0696,
+          "cosine": 0.0,
+          "distance": 0.0219,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 9,
+        "classification": "benign",
+        "score": 0.0251,
+        "base_score": 0.0251,
+        "non_iid_used": 0.1769,
+        "non_iid": 0.1769,
+        "true_non_iid": 0.2002,
+        "tolerance": 0.0796,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.686338,
+          "variance": 3.5e-05,
+          "cosine": 0.620095,
+          "distance": 2.114349
+        },
+        "signals": {
+          "magnitude": 0.0283,
+          "variance": 0.0278,
+          "cosine": 0.0,
+          "distance": 0.0546,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.026,
+          "variance": 0.0278,
+          "cosine": 0.0,
+          "distance": 0.0502,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 1
+      },
+      {
+        "client_id": 10,
+        "classification": "benign",
+        "score": 0.0224,
+        "base_score": 0.0224,
+        "non_iid_used": 0.1635,
+        "non_iid": 0.1635,
+        "true_non_iid": 0.1122,
+        "tolerance": 0.0736,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.877871,
+          "variance": 4e-05,
+          "cosine": 0.716465,
+          "distance": 2.085954
+        },
+        "signals": {
+          "magnitude": 0.0088,
+          "variance": 0.009,
+          "cosine": 0.0,
+          "distance": 0.0658,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.0082,
+          "variance": 0.009,
+          "cosine": 0.0,
+          "distance": 0.061,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 11,
+        "classification": "benign",
+        "score": 0.0991,
+        "base_score": 0.0991,
+        "non_iid_used": 0.1764,
+        "non_iid": 0.1764,
+        "true_non_iid": 0.2541,
+        "tolerance": 0.0794,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.138292,
+          "variance": 2.2e-05,
+          "cosine": 0.554691,
+          "distance": 1.805932
+        },
+        "signals": {
+          "magnitude": 0.1345,
+          "variance": 0.1194,
+          "cosine": 0.0339,
+          "distance": 0.1769,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.1238,
+          "variance": 0.1194,
+          "cosine": 0.0339,
+          "distance": 0.1628,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 1
+      },
+      {
+        "client_id": 12,
+        "classification": "non_iid_benign",
+        "score": 0.2277,
+        "base_score": 0.2277,
+        "non_iid_used": 0.3393,
+        "non_iid": 0.3393,
+        "true_non_iid": 0.6876,
+        "tolerance": 0.1527,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 1.609229,
+          "variance": 1.2e-05,
+          "cosine": 0.237071,
+          "distance": 1.919821
+        },
+        "signals": {
+          "magnitude": 0.2369,
+          "variance": 0.1887,
+          "cosine": 0.5467,
+          "distance": 0.1317,
+          "isolation_forest": 0.2096
+        },
+        "adjusted_signals": {
+          "magnitude": 0.2008,
+          "variance": 0.1887,
+          "cosine": 0.5467,
+          "distance": 0.1116,
+          "isolation_forest": 0.2096
+        },
+        "kmeans_cluster": 1
+      },
+      {
+        "client_id": 13,
+        "classification": "non_iid_benign",
+        "score": 0.1923,
+        "base_score": 0.1923,
+        "non_iid_used": 0.2109,
+        "non_iid": 0.2109,
+        "true_non_iid": 0.461,
+        "tolerance": 0.0949,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 1.73828,
+          "variance": 1.5e-05,
+          "cosine": 0.412437,
+          "distance": 1.764724
+        },
+        "signals": {
+          "magnitude": 0.2119,
+          "variance": 0.1731,
+          "cosine": 0.2636,
+          "distance": 0.1932,
+          "isolation_forest": 0.1735
+        },
+        "adjusted_signals": {
+          "magnitude": 0.1918,
+          "variance": 0.1731,
+          "cosine": 0.2636,
+          "distance": 0.1749,
+          "isolation_forest": 0.1735
+        },
+        "kmeans_cluster": 1
+      },
+      {
+        "client_id": 14,
+        "classification": "non_iid_benign",
+        "score": 0.0051,
+        "base_score": 0.0051,
+        "non_iid_used": 0.208,
+        "non_iid": 0.208,
+        "true_non_iid": 0.2199,
+        "tolerance": 0.0936,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.83749,
+          "variance": 3.9e-05,
+          "cosine": 0.636556,
+          "distance": 2.210267
+        },
+        "signals": {
+          "magnitude": 0.001,
+          "variance": 0.0011,
+          "cosine": 0.0,
+          "distance": 0.0165,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.0009,
+          "variance": 0.0011,
+          "cosine": 0.0,
+          "distance": 0.015,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 15,
+        "classification": "non_iid_benign",
+        "score": 0.2469,
+        "base_score": 0.2469,
+        "non_iid_used": 0.3505,
+        "non_iid": 0.3505,
+        "true_non_iid": 0.7501,
+        "tolerance": 0.1577,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 1.954913,
+          "variance": 1.8e-05,
+          "cosine": 0.093399,
+          "distance": 2.347946
+        },
+        "signals": {
+          "magnitude": 0.17,
+          "variance": 0.1503,
+          "cosine": 0.7786,
+          "distance": 0.0381,
+          "isolation_forest": 0.3474
+        },
+        "adjusted_signals": {
+          "magnitude": 0.1432,
+          "variance": 0.1503,
+          "cosine": 0.7786,
+          "distance": 0.0321,
+          "isolation_forest": 0.3474
+        },
+        "kmeans_cluster": 1
+      },
+      {
+        "client_id": 16,
+        "classification": "benign",
+        "score": 0.0763,
+        "base_score": 0.0763,
+        "non_iid_used": 0.137,
+        "non_iid": 0.137,
+        "true_non_iid": 0.1942,
+        "tolerance": 0.0616,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 3.345232,
+          "variance": 5.4e-05,
+          "cosine": 0.660712,
+          "distance": 2.610721
+        },
+        "signals": {
+          "magnitude": 0.0994,
+          "variance": 0.1092,
+          "cosine": 0.0,
+          "distance": 0.1423,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.0932,
+          "variance": 0.1092,
+          "cosine": 0.0,
+          "distance": 0.1335,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 17,
+        "classification": "benign",
+        "score": 0.0053,
+        "base_score": 0.0053,
+        "non_iid_used": 0.1355,
+        "non_iid": 0.1355,
+        "true_non_iid": 0.2594,
+        "tolerance": 0.061,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.827222,
+          "variance": 3.9e-05,
+          "cosine": 0.587567,
+          "distance": 2.293689
+        },
+        "signals": {
+          "magnitude": 0.001,
+          "variance": 0.0011,
+          "cosine": 0.0,
+          "distance": 0.0165,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.0009,
+          "variance": 0.0011,
+          "cosine": 0.0,
+          "distance": 0.0155,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 18,
+        "classification": "benign",
+        "score": 0.071,
+        "base_score": 0.071,
+        "non_iid_used": 0.1832,
+        "non_iid": 0.1832,
+        "true_non_iid": 0.427,
+        "tolerance": 0.0824,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.342276,
+          "variance": 2.6e-05,
+          "cosine": 0.521565,
+          "distance": 2.017172
+        },
+        "signals": {
+          "magnitude": 0.0949,
+          "variance": 0.0878,
+          "cosine": 0.0874,
+          "distance": 0.0931,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.0871,
+          "variance": 0.0878,
+          "cosine": 0.0874,
+          "distance": 0.0854,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 1
+      },
+      {
+        "client_id": 19,
+        "classification": "benign",
+        "score": 0.1074,
+        "base_score": 0.1074,
+        "non_iid_used": 0.1626,
+        "non_iid": 0.1626,
+        "true_non_iid": 0.3289,
+        "tolerance": 0.0732,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 3.372137,
+          "variance": 5.5e-05,
+          "cosine": 0.5575,
+          "distance": 2.825708
+        },
+        "signals": {
+          "magnitude": 0.1046,
+          "variance": 0.1157,
+          "cosine": 0.0294,
+          "distance": 0.2275,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.0969,
+          "variance": 0.1157,
+          "cosine": 0.0294,
+          "distance": 0.2109,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 0
+      }
+    ],
+    "confusion": [
+      [
+        793,
+        6,
+        0,
+        16,
+        9,
+        85,
+        2,
+        70,
+        19,
+        0
+      ],
+      [
+        21,
+        648,
+        8,
+        25,
+        13,
+        15,
+        170,
+        11,
+        56,
+        33
+      ],
+      [
+        13,
+        196,
+        237,
+        130,
+        7,
+        8,
+        307,
+        32,
+        67,
+        3
+      ],
+      [
+        3,
+        59,
+        0,
+        841,
+        2,
+        32,
+        23,
+        16,
+        22,
+        2
+      ],
+      [
+        154,
+        127,
+        16,
+        66,
+        354,
+        16,
+        155,
+        72,
+        32,
+        8
+      ],
+      [
+        6,
+        165,
+        27,
+        44,
+        8,
+        563,
+        169,
+        6,
+        12,
+        0
+      ],
+      [
+        7,
+        50,
+        26,
+        51,
+        7,
+        5,
+        807,
+        40,
+        6,
+        1
+      ],
+      [
+        29,
+        117,
+        7,
+        18,
+        48,
+        11,
+        120,
+        550,
+        87,
+        13
+      ],
+      [
+        26,
+        120,
+        13,
+        61,
+        2,
+        50,
+        197,
+        9,
+        520,
+        2
+      ],
+      [
+        53,
+        147,
+        56,
+        25,
+        89,
+        6,
+        92,
+        131,
+        52,
+        349
+      ]
+    ],
+    "feature_matrix": {
+      "client_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "columns": [
+        "cosine",
+        "distance",
+        "magnitude",
+        "variance"
+      ],
+      "rows": [
+        [
+          0.615011,
+          2.87306,
+          3.539728,
+          6.1e-05
+        ],
+        [
+          -0.046329,
+          2.209398,
+          1.558231,
+          1.1e-05
+        ],
+        [
+          0.533337,
+          3.192442,
+          3.728753,
+          6.7e-05
+        ],
+        [
+          0.654092,
+          3.035388,
+          3.79502,
+          7e-05
+        ],
+        [
+          0.680655,
+          2.466933,
+          3.228306,
+          5e-05
+        ],
+        [
+          0.785163,
+          1.390538,
+          2.211508,
+          2.4e-05
+        ],
+        [
+          0.562998,
+          2.940591,
+          3.510247,
+          5.9e-05
+        ],
+        [
+          0.56382,
+          2.131881,
+          2.58082,
+          3.2e-05
+        ],
+        [
+          0.732593,
+          2.311118,
+          3.170575,
+          4.8e-05
+        ],
+        [
+          0.620095,
+          2.114349,
+          2.686338,
+          3.5e-05
+        ],
+        [
+          0.716465,
+          2.085954,
+          2.877871,
+          4e-05
+        ],
+        [
+          0.554691,
+          1.805932,
+          2.138292,
+          2.2e-05
+        ],
+        [
+          0.237071,
+          1.919821,
+          1.609229,
+          1.2e-05
+        ],
+        [
+          0.412437,
+          1.764724,
+          1.73828,
+          1.5e-05
+        ],
+        [
+          0.636556,
+          2.210267,
+          2.83749,
+          3.9e-05
+        ],
+        [
+          0.093399,
+          2.347946,
+          1.954913,
+          1.8e-05
+        ],
+        [
+          0.660712,
+          2.610721,
+          3.345232,
+          5.4e-05
+        ],
+        [
+          0.587567,
+          2.293689,
+          2.827222,
+          3.9e-05
+        ],
+        [
+          0.521565,
+          2.017172,
+          2.342276,
+          2.6e-05
+        ],
+        [
+          0.5575,
+          2.825708,
+          3.372137,
+          5.5e-05
+        ]
+      ]
+    },
+    "signal_matrix": {
+      "client_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "columns": [
+        "cosine",
+        "distance",
+        "isolation_forest",
+        "magnitude",
+        "variance"
+      ],
+      "rows": [
+        [
+          0.0,
+          0.2463,
+          0.0,
+          0.137,
+          0.1557
+        ],
+        [
+          1.0,
+          0.0169,
+          0.5153,
+          0.2468,
+          0.1954
+        ],
+        [
+          0.0684,
+          0.3729,
+          0.3683,
+          0.1736,
+          0.2029
+        ],
+        [
+          0.0,
+          0.3107,
+          0.2571,
+          0.1865,
+          0.2202
+        ],
+        [
+          0.0,
+          0.0852,
+          0.0,
+          0.0767,
+          0.0827
+        ],
+        [
+          0.0,
+          0.3416,
+          0.4863,
+          0.1203,
+          0.1082
+        ],
+        [
+          0.0205,
+          0.2731,
+          0.0,
+          0.1313,
+          0.1483
+        ],
+        [
+          0.0192,
+          0.0476,
+          0.0,
+          0.0487,
+          0.047
+        ],
+        [
+          0.0,
+          0.0235,
+          0.0,
+          0.0655,
+          0.0696
+        ],
+        [
+          0.0,
+          0.0546,
+          0.0,
+          0.0283,
+          0.0278
+        ],
+        [
+          0.0,
+          0.0658,
+          0.0,
+          0.0088,
+          0.009
+        ],
+        [
+          0.0339,
+          0.1769,
+          0.0,
+          0.1345,
+          0.1194
+        ],
+        [
+          0.5467,
+          0.1317,
+          0.2096,
+          0.2369,
+          0.1887
+        ],
+        [
+          0.2636,
+          0.1932,
+          0.1735,
+          0.2119,
+          0.1731
+        ],
+        [
+          0.0,
+          0.0165,
+          0.0,
+          0.001,
+          0.0011
+        ],
+        [
+          0.7786,
+          0.0381,
+          0.3474,
+          0.17,
+          0.1503
+        ],
+        [
+          0.0,
+          0.1423,
+          0.0,
+          0.0994,
+          0.1092
+        ],
+        [
+          0.0,
+          0.0165,
+          0.0,
+          0.001,
+          0.0011
+        ],
+        [
+          0.0874,
+          0.0931,
+          0.0,
+          0.0949,
+          0.0878
+        ],
+        [
+          0.0294,
+          0.2275,
+          0.0,
+          0.1046,
+          0.1157
+        ]
+      ]
+    },
+    "similarity": [
+      [
+        1.0,
+        0.0893,
+        0.3858,
+        0.5624,
+        0.3741,
+        0.5485,
+        0.4825,
+        0.4587,
+        0.4966,
+        0.3466,
+        0.4065,
+        0.2319,
+        0.1602,
+        0.194,
+        0.4629,
+        0.0909,
+        0.391,
+        0.339,
+        0.3155,
+        0.3877
+      ],
+      [
+        0.0893,
+        1.0,
+        0.038,
+        0.0167,
+        -0.079,
+        0.0109,
+        0.041,
+        0.1585,
+        0.023,
+        -0.0823,
+        -0.097,
+        -0.1148,
+        -0.1366,
+        -0.0756,
+        -0.1001,
+        -0.0431,
+        -0.084,
+        -0.0801,
+        -0.078,
+        -0.0929
+      ],
+      [
+        0.3858,
+        0.038,
+        1.0,
+        0.5038,
+        0.3859,
+        0.4159,
+        0.4848,
+        0.3562,
+        0.4347,
+        0.4496,
+        0.3373,
+        0.4354,
+        -0.0012,
+        0.0809,
+        0.2294,
+        0.0581,
+        0.2773,
+        0.2419,
+        0.2862,
+        0.3278
+      ],
+      [
+        0.5624,
+        0.0167,
+        0.5038,
+        1.0,
+        0.4942,
+        0.5967,
+        0.4605,
+        0.4286,
+        0.6046,
+        0.4049,
+        0.4587,
+        0.3345,
+        0.1314,
+        0.1974,
+        0.3781,
+        0.0341,
+        0.4024,
+        0.2952,
+        0.4339,
+        0.3864
+      ],
+      [
+        0.3741,
+        -0.079,
+        0.3859,
+        0.4942,
+        1.0,
+        0.6005,
+        0.347,
+        0.4183,
+        0.6127,
+        0.4526,
+        0.5222,
+        0.4797,
+        0.0567,
+        0.247,
+        0.4099,
+        0.0077,
+        0.517,
+        0.3671,
+        0.4624,
+        0.4707
+      ],
+      [
+        0.5485,
+        0.0109,
+        0.4159,
+        0.5967,
+        0.6005,
+        1.0,
+        0.4141,
+        0.4657,
+        0.6882,
+        0.4584,
+        0.617,
+        0.4239,
+        0.1773,
+        0.3616,
+        0.5274,
+        0.0415,
+        0.5244,
+        0.4583,
+        0.4964,
+        0.4234
+      ],
+      [
+        0.4825,
+        0.041,
+        0.4848,
+        0.4605,
+        0.347,
+        0.4141,
+        1.0,
+        0.5459,
+        0.4475,
+        0.4839,
+        0.3799,
+        0.3524,
+        0.0923,
+        0.0921,
+        0.3563,
+        0.083,
+        0.2998,
+        0.3016,
+        0.1968,
+        0.2906
+      ],
+      [
+        0.4587,
+        0.1585,
+        0.3562,
+        0.4286,
+        0.4183,
+        0.4657,
+        0.5459,
+        1.0,
+        0.4892,
+        0.3911,
+        0.3627,
+        0.3539,
+        0.092,
+        0.1407,
+        0.3391,
+        0.0154,
+        0.3104,
+        0.2711,
+        0.2379,
+        0.2992
+      ],
+      [
+        0.4966,
+        0.023,
+        0.4347,
+        0.6046,
+        0.6127,
+        0.6882,
+        0.4475,
+        0.4892,
+        1.0,
+        0.4918,
+        0.5799,
+        0.4272,
+        0.1176,
+        0.2761,
+        0.4595,
+        0.0367,
+        0.5225,
+        0.4031,
+        0.3811,
+        0.4066
+      ],
+      [
+        0.3466,
+        -0.0823,
+        0.4496,
+        0.4049,
+        0.4526,
+        0.4584,
+        0.4839,
+        0.3911,
+        0.4918,
+        1.0,
+        0.5154,
+        0.5765,
+        0.1902,
+        0.2828,
+        0.3775,
+        0.0224,
+        0.376,
+        0.3464,
+        0.2307,
+        0.2563
+      ],
+      [
+        0.4065,
+        -0.097,
+        0.3373,
+        0.4587,
+        0.5222,
+        0.617,
+        0.3799,
+        0.3627,
+        0.5799,
+        0.5154,
+        1.0,
+        0.4713,
+        0.2414,
+        0.4463,
+        0.5245,
+        0.0316,
+        0.5695,
+        0.6224,
+        0.3147,
+        0.3335
+      ],
+      [
+        0.2319,
+        -0.1148,
+        0.4354,
+        0.3345,
+        0.4797,
+        0.4239,
+        0.3524,
+        0.3539,
+        0.4272,
+        0.5765,
+        0.4713,
+        1.0,
+        0.0534,
+        0.2972,
+        0.2544,
+        0.0451,
+        0.3341,
+        0.3512,
+        0.2114,
+        0.2293
+      ],
+      [
+        0.1602,
+        -0.1366,
+        -0.0012,
+        0.1314,
+        0.0567,
+        0.1773,
+        0.0923,
+        0.092,
+        0.1176,
+        0.1902,
+        0.2414,
+        0.0534,
+        1.0,
+        0.5427,
+        0.1904,
+        -0.0086,
+        0.1705,
+        0.1492,
+        0.0394,
+        0.0454
+      ],
+      [
+        0.194,
+        -0.0756,
+        0.0809,
+        0.1974,
+        0.247,
+        0.3616,
+        0.0921,
+        0.1407,
+        0.2761,
+        0.2828,
+        0.4463,
+        0.2972,
+        0.5427,
+        1.0,
+        0.2936,
+        -0.0372,
+        0.3863,
+        0.4421,
+        0.0716,
+        0.0771
+      ],
+      [
+        0.4629,
+        -0.1001,
+        0.2294,
+        0.3781,
+        0.4099,
+        0.5274,
+        0.3563,
+        0.3391,
+        0.4595,
+        0.3775,
+        0.5245,
+        0.2544,
+        0.1904,
+        0.2936,
+        1.0,
+        0.0894,
+        0.5181,
+        0.5083,
+        0.3932,
+        0.4528
+      ],
+      [
+        0.0909,
+        -0.0431,
+        0.0581,
+        0.0341,
+        0.0077,
+        0.0415,
+        0.083,
+        0.0154,
+        0.0367,
+        0.0224,
+        0.0316,
+        0.0451,
+        -0.0086,
+        -0.0372,
+        0.0894,
+        1.0,
+        0.0884,
+        0.0758,
+        0.0283,
+        0.1107
+      ],
+      [
+        0.391,
+        -0.084,
+        0.2773,
+        0.4024,
+        0.517,
+        0.5244,
+        0.2998,
+        0.3104,
+        0.5225,
+        0.376,
+        0.5695,
+        0.3341,
+        0.1705,
+        0.3863,
+        0.5181,
+        0.0884,
+        1.0,
+        0.6182,
+        0.3211,
+        0.4848
+      ],
+      [
+        0.339,
+        -0.0801,
+        0.2419,
+        0.2952,
+        0.3671,
+        0.4583,
+        0.3016,
+        0.2711,
+        0.4031,
+        0.3464,
+        0.6224,
+        0.3512,
+        0.1492,
+        0.4421,
+        0.5083,
+        0.0758,
+        0.6182,
+        1.0,
+        0.1926,
+        0.3088
+      ],
+      [
+        0.3155,
+        -0.078,
+        0.2862,
+        0.4339,
+        0.4624,
+        0.4964,
+        0.1968,
+        0.2379,
+        0.3811,
+        0.2307,
+        0.3147,
+        0.2114,
+        0.0394,
+        0.0716,
+        0.3932,
+        0.0283,
+        0.3211,
+        0.1926,
+        1.0,
+        0.5643
+      ],
+      [
+        0.3877,
+        -0.0929,
+        0.3278,
+        0.3864,
+        0.4707,
+        0.4234,
+        0.2906,
+        0.2992,
+        0.4066,
+        0.2563,
+        0.3335,
+        0.2293,
+        0.0454,
+        0.0771,
+        0.4528,
+        0.1107,
+        0.4848,
+        0.3088,
+        0.5643,
+        1.0
+      ]
+    ],
+    "non_iid_source": "estimated",
+    "thresholds": {
+      "mode": "adaptive",
+      "malicious": 0.45,
+      "suspicious": 0.32727272727272727,
+      "configured_malicious": 0.55,
+      "configured_suspicious": 0.4,
+      "non_iid_benign": 0.2,
+      "sybil_similarity": 0.8652250850449579,
+      "sybil_similarity_mode": "adaptive",
+      "malicious_reason": "Adaptive score threshold (median + 2.0 robust \u03c3), clipped to [0.45, 0.70]. Chosen instead of a stringent fixed 0.62 so the cut tracks each round's score scale across MNIST / Fashion-MNIST / KMNIST / CIFAR-10, keeps honest Non-IID clients below the malicious line, and still removes coordinated Sybil / high-anomaly attackers. Floor 0.45 avoids flagging everyone in a quiet round; cap 0.70 prevents the rule from becoming lax when scores inflate. [this round: median=0.103, MAD_scale=0.118, raw_cut=0.339, effective_malicious=0.450, effective_suspicious=0.327]",
+      "suspicious_reason": "Suspicious band sits at 75% of the effective malicious cut (or the configured suspicious_threshold under fixed mode). These clients are logged but not removed by default, so a softer watch-list does not harm FedAvg accuracy.",
+      "sybil_similarity_reason": "Sybil edge threshold is adaptive (median + 2.5 robust \u03c3 of off-diagonal pairwise cosines). Fixed 0.95 is dataset-/split-dependent and too stringent under Non-IID FL; 2.5\u03c3 keeps honest chance pairs below the cut while linking copy-groups."
+    },
+    "repeat": 0
+  },
+  {
+    "type": "round",
+    "seed": 42,
+    "round": 2,
+    "participants": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "flagged": [],
+    "trusted_count": 20,
+    "detection": {
+      "true_positives": 0,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "true_negatives": 20,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "false_positive_rate": 0.0,
+      "accuracy": 1.0
+    },
+    "global": {
+      "accuracy": 0.7048,
+      "loss": 0.9551648559570313,
+      "macro_f1": 0.7003696345592723
+    },
+    "backdoor_success_rate": null,
+    "sybil_groups_found": [],
+    "elapsed": 142.16,
+    "clients": [
+      {
+        "client_id": 0,
+        "classification": "benign",
+        "score": 0.1,
+        "base_score": 0.1,
+        "non_iid_used": 0.1538,
+        "non_iid": 0.1538,
+        "true_non_iid": 0.1647,
+        "tolerance": 0.0692,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.839641,
+          "variance": 3.9e-05,
+          "cosine": 0.642487,
+          "distance": 2.248637
+        },
+        "signals": {
+          "magnitude": 0.1152,
+          "variance": 0.1245,
+          "cosine": 0.0,
+          "distance": 0.2065,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.1073,
+          "variance": 0.1245,
+          "cosine": 0.0,
+          "distance": 0.1922,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 1
+      },
+      {
+        "client_id": 1,
+        "classification": "non_iid_benign",
+        "score": 0.2855,
+        "base_score": 0.2855,
+        "non_iid_used": 0.3471,
+        "non_iid": 0.3471,
+        "true_non_iid": 0.7173,
+        "tolerance": 0.1562,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 1.509175,
+          "variance": 1.1e-05,
+          "cosine": 0.095916,
+          "distance": 1.869483
+        },
+        "signals": {
+          "magnitude": 0.2566,
+          "variance": 0.2077,
+          "cosine": 0.8543,
+          "distance": 0.003,
+          "isolation_forest": 0.419
+        },
+        "adjusted_signals": {
+          "magnitude": 0.2165,
+          "variance": 0.2077,
+          "cosine": 0.8543,
+          "distance": 0.0025,
+          "isolation_forest": 0.419
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 2,
+        "classification": "non_iid_benign",
+        "score": 0.2106,
+        "base_score": 0.2106,
+        "non_iid_used": 0.2191,
+        "non_iid": 0.2191,
+        "true_non_iid": 0.2516,
+        "tolerance": 0.0986,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.926153,
+          "variance": 4.1e-05,
+          "cosine": 0.542798,
+          "distance": 2.479727
+        },
+        "signals": {
+          "magnitude": 0.1394,
+          "variance": 0.1526,
+          "cosine": 0.1376,
+          "distance": 0.3304,
+          "isolation_forest": 0.2629
+        },
+        "adjusted_signals": {
+          "magnitude": 0.1257,
+          "variance": 0.1526,
+          "cosine": 0.1376,
+          "distance": 0.2979,
+          "isolation_forest": 0.2629
+        },
+        "kmeans_cluster": 1
+      },
+      {
+        "client_id": 3,
+        "classification": "benign",
+        "score": 0.2351,
+        "base_score": 0.2351,
+        "non_iid_used": 0.176,
+        "non_iid": 0.176,
+        "true_non_iid": 0.103,
+        "tolerance": 0.0792,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 3.095457,
+          "variance": 4.6e-05,
+          "cosine": 0.680951,
+          "distance": 2.42112
+        },
+        "signals": {
+          "magnitude": 0.1867,
+          "variance": 0.2114,
+          "cosine": 0.0,
+          "distance": 0.299,
+          "isolation_forest": 0.4657
+        },
+        "adjusted_signals": {
+          "magnitude": 0.1719,
+          "variance": 0.2114,
+          "cosine": 0.0,
+          "distance": 0.2753,
+          "isolation_forest": 0.4657
+        },
+        "kmeans_cluster": 1
+      },
+      {
+        "client_id": 4,
+        "classification": "benign",
+        "score": 0.0219,
+        "base_score": 0.0219,
+        "non_iid_used": 0.1573,
+        "non_iid": 0.1573,
+        "true_non_iid": 0.1654,
+        "tolerance": 0.0708,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.522165,
+          "variance": 3.1e-05,
+          "cosine": 0.654527,
+          "distance": 1.946987
+        },
+        "signals": {
+          "magnitude": 0.0265,
+          "variance": 0.0269,
+          "cosine": 0.0,
+          "distance": 0.0446,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.0246,
+          "variance": 0.0269,
+          "cosine": 0.0,
+          "distance": 0.0414,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 1
+      },
+      {
+        "client_id": 5,
+        "classification": "benign",
+        "score": 0.1487,
+        "base_score": 0.1487,
+        "non_iid_used": 0.1449,
+        "non_iid": 0.1449,
+        "true_non_iid": 0.0334,
+        "tolerance": 0.0652,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 1.90684,
+          "variance": 1.8e-05,
+          "cosine": 0.659469,
+          "distance": 1.433432
+        },
+        "signals": {
+          "magnitude": 0.1454,
+          "variance": 0.1294,
+          "cosine": 0.0,
+          "distance": 0.2309,
+          "isolation_forest": 0.1901
+        },
+        "adjusted_signals": {
+          "magnitude": 0.136,
+          "variance": 0.1294,
+          "cosine": 0.0,
+          "distance": 0.2159,
+          "isolation_forest": 0.1901
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 6,
+        "classification": "benign",
+        "score": 0.1269,
+        "base_score": 0.1269,
+        "non_iid_used": 0.1487,
+        "non_iid": 0.1487,
+        "true_non_iid": 0.1754,
+        "tolerance": 0.0669,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.906133,
+          "variance": 4.1e-05,
+          "cosine": 0.614656,
+          "distance": 2.352528
+        },
+        "signals": {
+          "magnitude": 0.1338,
+          "variance": 0.1465,
+          "cosine": 0.0223,
+          "distance": 0.2622,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.1249,
+          "variance": 0.1465,
+          "cosine": 0.0223,
+          "distance": 0.2446,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 1
+      },
+      {
+        "client_id": 7,
+        "classification": "benign",
+        "score": 0.0379,
+        "base_score": 0.0379,
+        "non_iid_used": 0.1823,
+        "non_iid": 0.1823,
+        "true_non_iid": 0.2468,
+        "tolerance": 0.082,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.22862,
+          "variance": 2.4e-05,
+          "cosine": 0.563875,
+          "distance": 1.840529
+        },
+        "signals": {
+          "magnitude": 0.0555,
+          "variance": 0.0531,
+          "cosine": 0.1038,
+          "distance": 0.0125,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.051,
+          "variance": 0.0531,
+          "cosine": 0.1038,
+          "distance": 0.0115,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 1
+      },
+      {
+        "client_id": 8,
+        "classification": "benign",
+        "score": 0.0121,
+        "base_score": 0.0121,
+        "non_iid_used": 0.1631,
+        "non_iid": 0.1631,
+        "true_non_iid": 0.0362,
+        "tolerance": 0.0734,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.55067,
+          "variance": 3.1e-05,
+          "cosine": 0.722404,
+          "distance": 1.858222
+        },
+        "signals": {
+          "magnitude": 0.0345,
+          "variance": 0.035,
+          "cosine": 0.0,
+          "distance": 0.003,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.032,
+          "variance": 0.035,
+          "cosine": 0.0,
+          "distance": 0.0028,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 1
+      },
+      {
+        "client_id": 9,
+        "classification": "non_iid_benign",
+        "score": 0.0109,
+        "base_score": 0.0109,
+        "non_iid_used": 0.207,
+        "non_iid": 0.207,
+        "true_non_iid": 0.2002,
+        "tolerance": 0.0931,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.483559,
+          "variance": 3e-05,
+          "cosine": 0.661697,
+          "distance": 1.901651
+        },
+        "signals": {
+          "magnitude": 0.0157,
+          "variance": 0.0159,
+          "cosine": 0.0,
+          "distance": 0.0203,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.0143,
+          "variance": 0.0159,
+          "cosine": 0.0,
+          "distance": 0.0184,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 1
+      },
+      {
+        "client_id": 10,
+        "classification": "benign",
+        "score": 0.0199,
+        "base_score": 0.0199,
+        "non_iid_used": 0.1585,
+        "non_iid": 0.1585,
+        "true_non_iid": 0.1122,
+        "tolerance": 0.0713,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.414532,
+          "variance": 2.8e-05,
+          "cosine": 0.718114,
+          "distance": 1.746552
+        },
+        "signals": {
+          "magnitude": 0.0036,
+          "variance": 0.0035,
+          "cosine": 0.0,
+          "distance": 0.0629,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.0033,
+          "variance": 0.0035,
+          "cosine": 0.0,
+          "distance": 0.0584,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 1
+      },
+      {
+        "client_id": 11,
+        "classification": "benign",
+        "score": 0.0794,
+        "base_score": 0.0794,
+        "non_iid_used": 0.1749,
+        "non_iid": 0.1749,
+        "true_non_iid": 0.2541,
+        "tolerance": 0.0787,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.035105,
+          "variance": 2e-05,
+          "cosine": 0.556945,
+          "distance": 1.694806
+        },
+        "signals": {
+          "magnitude": 0.1096,
+          "variance": 0.1004,
+          "cosine": 0.1149,
+          "distance": 0.0907,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.101,
+          "variance": 0.1004,
+          "cosine": 0.1149,
+          "distance": 0.0836,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 12,
+        "classification": "non_iid_benign",
+        "score": 0.2943,
+        "base_score": 0.2943,
+        "non_iid_used": 0.3335,
+        "non_iid": 0.3335,
+        "true_non_iid": 0.6876,
+        "tolerance": 0.1501,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 1.27847,
+          "variance": 8e-06,
+          "cosine": 0.190131,
+          "distance": 1.613862
+        },
+        "signals": {
+          "magnitude": 0.321,
+          "variance": 0.245,
+          "cosine": 0.7032,
+          "distance": 0.1341,
+          "isolation_forest": 0.3103
+        },
+        "adjusted_signals": {
+          "magnitude": 0.2729,
+          "variance": 0.245,
+          "cosine": 0.7032,
+          "distance": 0.114,
+          "isolation_forest": 0.3103
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 13,
+        "classification": "non_iid_benign",
+        "score": 0.1524,
+        "base_score": 0.1524,
+        "non_iid_used": 0.209,
+        "non_iid": 0.209,
+        "true_non_iid": 0.461,
+        "tolerance": 0.0941,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 1.683977,
+          "variance": 1.4e-05,
+          "cosine": 0.43675,
+          "distance": 1.602314
+        },
+        "signals": {
+          "magnitude": 0.2077,
+          "variance": 0.1757,
+          "cosine": 0.3077,
+          "distance": 0.1403,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.1882,
+          "variance": 0.1757,
+          "cosine": 0.3077,
+          "distance": 0.1271,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 14,
+        "classification": "benign",
+        "score": 0.0274,
+        "base_score": 0.0274,
+        "non_iid_used": 0.1589,
+        "non_iid": 0.1589,
+        "true_non_iid": 0.2199,
+        "tolerance": 0.0715,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.293756,
+          "variance": 2.5e-05,
+          "cosine": 0.644727,
+          "distance": 1.767288
+        },
+        "signals": {
+          "magnitude": 0.0373,
+          "variance": 0.0362,
+          "cosine": 0.0,
+          "distance": 0.0518,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.0346,
+          "variance": 0.0362,
+          "cosine": 0.0,
+          "distance": 0.0481,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 1
+      },
+      {
+        "client_id": 15,
+        "classification": "suspicious",
+        "score": 0.4324,
+        "base_score": 0.4324,
+        "non_iid_used": 0.3447,
+        "non_iid": 0.3447,
+        "true_non_iid": 0.7501,
+        "tolerance": 0.1551,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 0.937612,
+          "variance": 4e-06,
+          "cosine": 0.098686,
+          "distance": 1.49259
+        },
+        "signals": {
+          "magnitude": 0.4163,
+          "variance": 0.2886,
+          "cosine": 0.8499,
+          "distance": 0.1992,
+          "isolation_forest": 0.7251
+        },
+        "adjusted_signals": {
+          "magnitude": 0.3517,
+          "variance": 0.2886,
+          "cosine": 0.8499,
+          "distance": 0.1683,
+          "isolation_forest": 0.7251
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 16,
+        "classification": "benign",
+        "score": 0.0381,
+        "base_score": 0.0381,
+        "non_iid_used": 0.1649,
+        "non_iid": 0.1649,
+        "true_non_iid": 0.1942,
+        "tolerance": 0.0742,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.640318,
+          "variance": 3.4e-05,
+          "cosine": 0.697125,
+          "distance": 1.980742
+        },
+        "signals": {
+          "magnitude": 0.0595,
+          "variance": 0.0618,
+          "cosine": 0.0,
+          "distance": 0.0627,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.0551,
+          "variance": 0.0618,
+          "cosine": 0.0,
+          "distance": 0.0581,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 1
+      },
+      {
+        "client_id": 17,
+        "classification": "non_iid_benign",
+        "score": 0.0053,
+        "base_score": 0.0053,
+        "non_iid_used": 0.2241,
+        "non_iid": 0.2241,
+        "true_non_iid": 0.2594,
+        "tolerance": 0.1009,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.439989,
+          "variance": 2.9e-05,
+          "cosine": 0.645343,
+          "distance": 1.890669
+        },
+        "signals": {
+          "magnitude": 0.0036,
+          "variance": 0.0035,
+          "cosine": 0.0,
+          "distance": 0.0144,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.0032,
+          "variance": 0.0035,
+          "cosine": 0.0,
+          "distance": 0.0129,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 1
+      },
+      {
+        "client_id": 18,
+        "classification": "non_iid_benign",
+        "score": 0.1736,
+        "base_score": 0.1736,
+        "non_iid_used": 0.2158,
+        "non_iid": 0.2158,
+        "true_non_iid": 0.427,
+        "tolerance": 0.0971,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 1.587069,
+          "variance": 1.2e-05,
+          "cosine": 0.378475,
+          "distance": 1.609188
+        },
+        "signals": {
+          "magnitude": 0.2348,
+          "variance": 0.1941,
+          "cosine": 0.4011,
+          "distance": 0.1366,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.212,
+          "variance": 0.1941,
+          "cosine": 0.4011,
+          "distance": 0.1234,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 19,
+        "classification": "benign",
+        "score": 0.0906,
+        "base_score": 0.0906,
+        "non_iid_used": 0.1591,
+        "non_iid": 0.1591,
+        "true_non_iid": 0.3289,
+        "tolerance": 0.0716,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.457497,
+          "variance": 2.9e-05,
+          "cosine": 0.473886,
+          "distance": 2.166034
+        },
+        "signals": {
+          "magnitude": 0.0084,
+          "variance": 0.0083,
+          "cosine": 0.2481,
+          "distance": 0.1621,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.0078,
+          "variance": 0.0083,
+          "cosine": 0.2481,
+          "distance": 0.1505,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 1
+      }
+    ],
+    "confusion": [
+      [
+        838,
+        1,
+        1,
+        11,
+        11,
+        75,
+        2,
+        36,
+        23,
+        2
+      ],
+      [
+        10,
+        716,
+        38,
+        22,
+        16,
+        16,
+        116,
+        9,
+        29,
+        28
+      ],
+      [
+        12,
+        53,
+        523,
+        152,
+        6,
+        31,
+        144,
+        21,
+        50,
+        8
+      ],
+      [
+        3,
+        17,
+        6,
+        916,
+        7,
+        16,
+        8,
+        8,
+        12,
+        7
+      ],
+      [
+        140,
+        42,
+        31,
+        54,
+        551,
+        17,
+        78,
+        37,
+        32,
+        18
+      ],
+      [
+        9,
+        31,
+        77,
+        35,
+        9,
+        783,
+        31,
+        2,
+        22,
+        1
+      ],
+      [
+        11,
+        20,
+        53,
+        49,
+        22,
+        11,
+        811,
+        17,
+        5,
+        1
+      ],
+      [
+        29,
+        23,
+        23,
+        23,
+        81,
+        12,
+        109,
+        581,
+        99,
+        20
+      ],
+      [
+        13,
+        32,
+        6,
+        76,
+        0,
+        34,
+        60,
+        3,
+        771,
+        5
+      ],
+      [
+        38,
+        75,
+        105,
+        15,
+        69,
+        7,
+        29,
+        75,
+        29,
+        558
+      ]
+    ],
+    "feature_matrix": {
+      "client_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "columns": [
+        "cosine",
+        "distance",
+        "magnitude",
+        "variance"
+      ],
+      "rows": [
+        [
+          0.642487,
+          2.248637,
+          2.839641,
+          3.9e-05
+        ],
+        [
+          0.095916,
+          1.869483,
+          1.509175,
+          1.1e-05
+        ],
+        [
+          0.542798,
+          2.479727,
+          2.926153,
+          4.1e-05
+        ],
+        [
+          0.680951,
+          2.42112,
+          3.095457,
+          4.6e-05
+        ],
+        [
+          0.654527,
+          1.946987,
+          2.522165,
+          3.1e-05
+        ],
+        [
+          0.659469,
+          1.433432,
+          1.90684,
+          1.8e-05
+        ],
+        [
+          0.614656,
+          2.352528,
+          2.906133,
+          4.1e-05
+        ],
+        [
+          0.563875,
+          1.840529,
+          2.22862,
+          2.4e-05
+        ],
+        [
+          0.722404,
+          1.858222,
+          2.55067,
+          3.1e-05
+        ],
+        [
+          0.661697,
+          1.901651,
+          2.483559,
+          3e-05
+        ],
+        [
+          0.718114,
+          1.746552,
+          2.414532,
+          2.8e-05
+        ],
+        [
+          0.556945,
+          1.694806,
+          2.035105,
+          2e-05
+        ],
+        [
+          0.190131,
+          1.613862,
+          1.27847,
+          8e-06
+        ],
+        [
+          0.43675,
+          1.602314,
+          1.683977,
+          1.4e-05
+        ],
+        [
+          0.644727,
+          1.767288,
+          2.293756,
+          2.5e-05
+        ],
+        [
+          0.098686,
+          1.49259,
+          0.937612,
+          4e-06
+        ],
+        [
+          0.697125,
+          1.980742,
+          2.640318,
+          3.4e-05
+        ],
+        [
+          0.645343,
+          1.890669,
+          2.439989,
+          2.9e-05
+        ],
+        [
+          0.378475,
+          1.609188,
+          1.587069,
+          1.2e-05
+        ],
+        [
+          0.473886,
+          2.166034,
+          2.457497,
+          2.9e-05
+        ]
+      ]
+    },
+    "signal_matrix": {
+      "client_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "columns": [
+        "cosine",
+        "distance",
+        "isolation_forest",
+        "magnitude",
+        "variance"
+      ],
+      "rows": [
+        [
+          0.0,
+          0.2065,
+          0.0,
+          0.1152,
+          0.1245
+        ],
+        [
+          0.8543,
+          0.003,
+          0.419,
+          0.2566,
+          0.2077
+        ],
+        [
+          0.1376,
+          0.3304,
+          0.2629,
+          0.1394,
+          0.1526
+        ],
+        [
+          0.0,
+          0.299,
+          0.4657,
+          0.1867,
+          0.2114
+        ],
+        [
+          0.0,
+          0.0446,
+          0.0,
+          0.0265,
+          0.0269
+        ],
+        [
+          0.0,
+          0.2309,
+          0.1901,
+          0.1454,
+          0.1294
+        ],
+        [
+          0.0223,
+          0.2622,
+          0.0,
+          0.1338,
+          0.1465
+        ],
+        [
+          0.1038,
+          0.0125,
+          0.0,
+          0.0555,
+          0.0531
+        ],
+        [
+          0.0,
+          0.003,
+          0.0,
+          0.0345,
+          0.035
+        ],
+        [
+          0.0,
+          0.0203,
+          0.0,
+          0.0157,
+          0.0159
+        ],
+        [
+          0.0,
+          0.0629,
+          0.0,
+          0.0036,
+          0.0035
+        ],
+        [
+          0.1149,
+          0.0907,
+          0.0,
+          0.1096,
+          0.1004
+        ],
+        [
+          0.7032,
+          0.1341,
+          0.3103,
+          0.321,
+          0.245
+        ],
+        [
+          0.3077,
+          0.1403,
+          0.0,
+          0.2077,
+          0.1757
+        ],
+        [
+          0.0,
+          0.0518,
+          0.0,
+          0.0373,
+          0.0362
+        ],
+        [
+          0.8499,
+          0.1992,
+          0.7251,
+          0.4163,
+          0.2886
+        ],
+        [
+          0.0,
+          0.0627,
+          0.0,
+          0.0595,
+          0.0618
+        ],
+        [
+          0.0,
+          0.0144,
+          0.0,
+          0.0036,
+          0.0035
+        ],
+        [
+          0.4011,
+          0.1366,
+          0.0,
+          0.2348,
+          0.1941
+        ],
+        [
+          0.2481,
+          0.1621,
+          0.0,
+          0.0084,
+          0.0083
+        ]
+      ]
+    },
+    "similarity": [
+      [
+        1.0,
+        0.1877,
+        0.4017,
+        0.53,
+        0.3861,
+        0.478,
+        0.4664,
+        0.4958,
+        0.4947,
+        0.3632,
+        0.3842,
+        0.2413,
+        0.1361,
+        0.2311,
+        0.4126,
+        0.0694,
+        0.4034,
+        0.3112,
+        0.2419,
+        0.3434
+      ],
+      [
+        0.1877,
+        1.0,
+        0.1145,
+        0.1127,
+        0.0076,
+        0.1794,
+        0.1277,
+        0.1831,
+        0.092,
+        -0.0408,
+        -0.018,
+        -0.0177,
+        -0.0564,
+        0.0347,
+        0.0155,
+        -0.1248,
+        -0.0241,
+        -0.0238,
+        -0.0069,
+        -0.0059
+      ],
+      [
+        0.4017,
+        0.1145,
+        1.0,
+        0.4911,
+        0.3903,
+        0.3426,
+        0.5101,
+        0.328,
+        0.4105,
+        0.4009,
+        0.325,
+        0.4037,
+        -0.0538,
+        0.0478,
+        0.2349,
+        0.086,
+        0.2612,
+        0.2574,
+        0.1966,
+        0.2822
+      ],
+      [
+        0.53,
+        0.1127,
+        0.4911,
+        1.0,
+        0.4737,
+        0.4779,
+        0.5282,
+        0.4305,
+        0.5452,
+        0.4726,
+        0.4644,
+        0.3559,
+        0.0959,
+        0.2093,
+        0.3817,
+        0.0362,
+        0.4108,
+        0.3587,
+        0.2909,
+        0.3269
+      ],
+      [
+        0.3861,
+        0.0076,
+        0.3903,
+        0.4737,
+        1.0,
+        0.4193,
+        0.3535,
+        0.3779,
+        0.5142,
+        0.4165,
+        0.466,
+        0.4537,
+        0.0488,
+        0.2282,
+        0.3466,
+        0.0375,
+        0.4493,
+        0.3657,
+        0.318,
+        0.3822
+      ],
+      [
+        0.478,
+        0.1794,
+        0.3426,
+        0.4779,
+        0.4193,
+        1.0,
+        0.3984,
+        0.4,
+        0.5261,
+        0.4216,
+        0.4753,
+        0.375,
+        0.1176,
+        0.323,
+        0.409,
+        0.063,
+        0.4598,
+        0.4083,
+        0.1919,
+        0.233
+      ],
+      [
+        0.4664,
+        0.1277,
+        0.5101,
+        0.5282,
+        0.3535,
+        0.3984,
+        1.0,
+        0.4765,
+        0.4748,
+        0.5031,
+        0.4332,
+        0.3549,
+        0.0567,
+        0.1163,
+        0.354,
+        0.0683,
+        0.3178,
+        0.3479,
+        0.1203,
+        0.201
+      ],
+      [
+        0.4958,
+        0.1831,
+        0.328,
+        0.4305,
+        0.3779,
+        0.4,
+        0.4765,
+        1.0,
+        0.4611,
+        0.3613,
+        0.3629,
+        0.3052,
+        0.0474,
+        0.1564,
+        0.3016,
+        -0.0095,
+        0.3065,
+        0.2674,
+        0.1437,
+        0.2139
+      ],
+      [
+        0.4947,
+        0.092,
+        0.4105,
+        0.5452,
+        0.5142,
+        0.5261,
+        0.4748,
+        0.4611,
+        1.0,
+        0.5011,
+        0.5324,
+        0.4302,
+        0.1013,
+        0.291,
+        0.4329,
+        0.0447,
+        0.4822,
+        0.4261,
+        0.2688,
+        0.2971
+      ],
+      [
+        0.3632,
+        -0.0408,
+        0.4009,
+        0.4726,
+        0.4165,
+        0.4216,
+        0.5031,
+        0.3613,
+        0.5011,
+        1.0,
+        0.5569,
+        0.5121,
+        0.1357,
+        0.2897,
+        0.4109,
+        0.028,
+        0.4139,
+        0.4346,
+        0.1342,
+        0.1815
+      ],
+      [
+        0.3842,
+        -0.018,
+        0.325,
+        0.4644,
+        0.466,
+        0.4753,
+        0.4332,
+        0.3629,
+        0.5324,
+        0.5569,
+        1.0,
+        0.4667,
+        0.1433,
+        0.3935,
+        0.5126,
+        0.0637,
+        0.5459,
+        0.5549,
+        0.2058,
+        0.2472
+      ],
+      [
+        0.2413,
+        -0.0177,
+        0.4037,
+        0.3559,
+        0.4537,
+        0.375,
+        0.3549,
+        0.3052,
+        0.4302,
+        0.5121,
+        0.4667,
+        1.0,
+        -0.0523,
+        0.2469,
+        0.2637,
+        0.044,
+        0.3381,
+        0.3872,
+        0.1061,
+        0.1411
+      ],
+      [
+        0.1361,
+        -0.0564,
+        -0.0538,
+        0.0959,
+        0.0488,
+        0.1176,
+        0.0567,
+        0.0474,
+        0.1013,
+        0.1357,
+        0.1433,
+        -0.0523,
+        1.0,
+        0.3819,
+        0.1427,
+        -0.0595,
+        0.1652,
+        0.1226,
+        0.0065,
+        0.0258
+      ],
+      [
+        0.2311,
+        0.0347,
+        0.0478,
+        0.2093,
+        0.2282,
+        0.323,
+        0.1163,
+        0.1564,
+        0.291,
+        0.2897,
+        0.3935,
+        0.2469,
+        0.3819,
+        1.0,
+        0.3603,
+        -0.0483,
+        0.3843,
+        0.3987,
+        0.0237,
+        0.0266
+      ],
+      [
+        0.4126,
+        0.0155,
+        0.2349,
+        0.3817,
+        0.3466,
+        0.409,
+        0.354,
+        0.3016,
+        0.4329,
+        0.4109,
+        0.5126,
+        0.2637,
+        0.1427,
+        0.3603,
+        1.0,
+        0.0648,
+        0.5669,
+        0.5453,
+        0.257,
+        0.3188
+      ],
+      [
+        0.0694,
+        -0.1248,
+        0.086,
+        0.0362,
+        0.0375,
+        0.063,
+        0.0683,
+        -0.0095,
+        0.0447,
+        0.028,
+        0.0637,
+        0.044,
+        -0.0595,
+        -0.0483,
+        0.0648,
+        1.0,
+        0.1027,
+        0.0637,
+        0.0301,
+        0.0837
+      ],
+      [
+        0.4034,
+        -0.0241,
+        0.2612,
+        0.4108,
+        0.4493,
+        0.4598,
+        0.3178,
+        0.3065,
+        0.4822,
+        0.4139,
+        0.5459,
+        0.3381,
+        0.1652,
+        0.3843,
+        0.5669,
+        0.1027,
+        1.0,
+        0.592,
+        0.2965,
+        0.4079
+      ],
+      [
+        0.3112,
+        -0.0238,
+        0.2574,
+        0.3587,
+        0.3657,
+        0.4083,
+        0.3479,
+        0.2674,
+        0.4261,
+        0.4346,
+        0.5549,
+        0.3872,
+        0.1226,
+        0.3987,
+        0.5453,
+        0.0637,
+        0.592,
+        1.0,
+        0.1673,
+        0.2657
+      ],
+      [
+        0.2419,
+        -0.0069,
+        0.1966,
+        0.2909,
+        0.318,
+        0.1919,
+        0.1203,
+        0.1437,
+        0.2688,
+        0.1342,
+        0.2058,
+        0.1061,
+        0.0065,
+        0.0237,
+        0.257,
+        0.0301,
+        0.2965,
+        0.1673,
+        1.0,
+        0.5003
+      ],
+      [
+        0.3434,
+        -0.0059,
+        0.2822,
+        0.3269,
+        0.3822,
+        0.233,
+        0.201,
+        0.2139,
+        0.2971,
+        0.1815,
+        0.2472,
+        0.1411,
+        0.0258,
+        0.0266,
+        0.3188,
+        0.0837,
+        0.4079,
+        0.2657,
+        0.5003,
+        1.0
+      ]
+    ],
+    "non_iid_source": "estimated",
+    "thresholds": {
+      "mode": "adaptive",
+      "malicious": 0.45,
+      "suspicious": 0.32727272727272727,
+      "configured_malicious": 0.55,
+      "configured_suspicious": 0.4,
+      "non_iid_benign": 0.2,
+      "sybil_similarity": 0.8432995112088176,
+      "sybil_similarity_mode": "adaptive",
+      "malicious_reason": "Adaptive score threshold (median + 2.0 robust \u03c3), clipped to [0.45, 0.70]. Chosen instead of a stringent fixed 0.62 so the cut tracks each round's score scale across MNIST / Fashion-MNIST / KMNIST / CIFAR-10, keeps honest Non-IID clients below the malicious line, and still removes coordinated Sybil / high-anomaly attackers. Floor 0.45 avoids flagging everyone in a quiet round; cap 0.70 prevents the rule from becoming lax when scores inflate. [this round: median=0.095, MAD_scale=0.110, raw_cut=0.316, effective_malicious=0.450, effective_suspicious=0.327]",
+      "suspicious_reason": "Suspicious band sits at 75% of the effective malicious cut (or the configured suspicious_threshold under fixed mode). These clients are logged but not removed by default, so a softer watch-list does not harm FedAvg accuracy.",
+      "sybil_similarity_reason": "Sybil edge threshold is adaptive (median + 2.5 robust \u03c3 of off-diagonal pairwise cosines). Fixed 0.95 is dataset-/split-dependent and too stringent under Non-IID FL; 2.5\u03c3 keeps honest chance pairs below the cut while linking copy-groups."
+    },
+    "repeat": 0
+  },
+  {
+    "type": "round",
+    "seed": 42,
+    "round": 3,
+    "participants": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "flagged": [],
+    "trusted_count": 20,
+    "detection": {
+      "true_positives": 0,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "true_negatives": 20,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "false_positive_rate": 0.0,
+      "accuracy": 1.0
+    },
+    "global": {
+      "accuracy": 0.7691,
+      "loss": 0.7320416000366211,
+      "macro_f1": 0.7672551035152612
+    },
+    "backdoor_success_rate": null,
+    "sybil_groups_found": [],
+    "elapsed": 200.2,
+    "clients": [
+      {
+        "client_id": 0,
+        "classification": "benign",
+        "score": 0.1054,
+        "base_score": 0.1054,
+        "non_iid_used": 0.1496,
+        "non_iid": 0.1496,
+        "true_non_iid": 0.1647,
+        "tolerance": 0.0673,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.303914,
+          "variance": 2.6e-05,
+          "cosine": 0.526419,
+          "distance": 1.992517
+        },
+        "signals": {
+          "magnitude": 0.1207,
+          "variance": 0.1352,
+          "cosine": 0.0074,
+          "distance": 0.1753,
+          "isolation_forest": 0.0604
+        },
+        "adjusted_signals": {
+          "magnitude": 0.1126,
+          "variance": 0.1352,
+          "cosine": 0.0074,
+          "distance": 0.1635,
+          "isolation_forest": 0.0604
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 1,
+        "classification": "non_iid_benign",
+        "score": 0.2791,
+        "base_score": 0.2791,
+        "non_iid_used": 0.3425,
+        "non_iid": 0.3425,
+        "true_non_iid": 0.7173,
+        "tolerance": 0.1541,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 1.040323,
+          "variance": 5e-06,
+          "cosine": 0.119502,
+          "distance": 1.2612
+        },
+        "signals": {
+          "magnitude": 0.2678,
+          "variance": 0.2102,
+          "cosine": 0.7348,
+          "distance": 0.1518,
+          "isolation_forest": 0.2519
+        },
+        "adjusted_signals": {
+          "magnitude": 0.2265,
+          "variance": 0.2102,
+          "cosine": 0.7348,
+          "distance": 0.1284,
+          "isolation_forest": 0.2519
+        },
+        "kmeans_cluster": 1
+      },
+      {
+        "client_id": 2,
+        "classification": "benign",
+        "score": 0.2245,
+        "base_score": 0.2245,
+        "non_iid_used": 0.162,
+        "non_iid": 0.162,
+        "true_non_iid": 0.2516,
+        "tolerance": 0.0729,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.476492,
+          "variance": 3e-05,
+          "cosine": 0.484424,
+          "distance": 2.194863
+        },
+        "signals": {
+          "magnitude": 0.1738,
+          "variance": 0.2019,
+          "cosine": 0.0825,
+          "distance": 0.2657,
+          "isolation_forest": 0.4043
+        },
+        "adjusted_signals": {
+          "magnitude": 0.1611,
+          "variance": 0.2019,
+          "cosine": 0.0825,
+          "distance": 0.2464,
+          "isolation_forest": 0.4043
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 3,
+        "classification": "benign",
+        "score": 0.1446,
+        "base_score": 0.1446,
+        "non_iid_used": 0.1528,
+        "non_iid": 0.1528,
+        "true_non_iid": 0.103,
+        "tolerance": 0.0688,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.458747,
+          "variance": 2.9e-05,
+          "cosine": 0.591701,
+          "distance": 2.072932
+        },
+        "signals": {
+          "magnitude": 0.1683,
+          "variance": 0.195,
+          "cosine": 0.0,
+          "distance": 0.2112,
+          "isolation_forest": 0.132
+        },
+        "adjusted_signals": {
+          "magnitude": 0.1568,
+          "variance": 0.195,
+          "cosine": 0.0,
+          "distance": 0.1967,
+          "isolation_forest": 0.132
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 4,
+        "classification": "benign",
+        "score": 0.0031,
+        "base_score": 0.0031,
+        "non_iid_used": 0.18,
+        "non_iid": 0.18,
+        "true_non_iid": 0.1654,
+        "tolerance": 0.081,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 1.918667,
+          "variance": 1.8e-05,
+          "cosine": 0.547066,
+          "distance": 1.618696
+        },
+        "signals": {
+          "magnitude": 0.0023,
+          "variance": 0.0023,
+          "cosine": 0.0,
+          "distance": 0.0081,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.0021,
+          "variance": 0.0023,
+          "cosine": 0.0,
+          "distance": 0.0074,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 5,
+        "classification": "non_iid_benign",
+        "score": 0.1118,
+        "base_score": 0.1118,
+        "non_iid_used": 0.2559,
+        "non_iid": 0.2559,
+        "true_non_iid": 0.0334,
+        "tolerance": 0.1152,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 1.443183,
+          "variance": 1e-05,
+          "cosine": 0.540727,
+          "distance": 1.215889
+        },
+        "signals": {
+          "magnitude": 0.1439,
+          "variance": 0.1284,
+          "cosine": 0.0,
+          "distance": 0.1721,
+          "isolation_forest": 0.1094
+        },
+        "adjusted_signals": {
+          "magnitude": 0.1273,
+          "variance": 0.1284,
+          "cosine": 0.0,
+          "distance": 0.1523,
+          "isolation_forest": 0.1094
+        },
+        "kmeans_cluster": 1
+      },
+      {
+        "client_id": 6,
+        "classification": "benign",
+        "score": 0.14,
+        "base_score": 0.14,
+        "non_iid_used": 0.1574,
+        "non_iid": 0.1574,
+        "true_non_iid": 0.1754,
+        "tolerance": 0.0708,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.452505,
+          "variance": 2.9e-05,
+          "cosine": 0.534751,
+          "distance": 2.123571
+        },
+        "signals": {
+          "magnitude": 0.1664,
+          "variance": 0.1931,
+          "cosine": 0.0,
+          "distance": 0.2339,
+          "isolation_forest": 0.0738
+        },
+        "adjusted_signals": {
+          "magnitude": 0.1546,
+          "variance": 0.1931,
+          "cosine": 0.0,
+          "distance": 0.2173,
+          "isolation_forest": 0.0738
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 7,
+        "classification": "non_iid_benign",
+        "score": 0.0275,
+        "base_score": 0.0275,
+        "non_iid_used": 0.2032,
+        "non_iid": 0.2032,
+        "true_non_iid": 0.2468,
+        "tolerance": 0.0915,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 1.797175,
+          "variance": 1.6e-05,
+          "cosine": 0.487872,
+          "distance": 1.569044
+        },
+        "signals": {
+          "magnitude": 0.0351,
+          "variance": 0.0347,
+          "cosine": 0.0763,
+          "distance": 0.0141,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.0319,
+          "variance": 0.0347,
+          "cosine": 0.0763,
+          "distance": 0.0128,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 8,
+        "classification": "non_iid_benign",
+        "score": 0.0073,
+        "base_score": 0.0073,
+        "non_iid_used": 0.2075,
+        "non_iid": 0.2075,
+        "true_non_iid": 0.0362,
+        "tolerance": 0.0934,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 1.961529,
+          "variance": 1.9e-05,
+          "cosine": 0.619843,
+          "distance": 1.582588
+        },
+        "signals": {
+          "magnitude": 0.0155,
+          "variance": 0.0159,
+          "cosine": 0.0,
+          "distance": 0.0081,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.014,
+          "variance": 0.0159,
+          "cosine": 0.0,
+          "distance": 0.0073,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 9,
+        "classification": "benign",
+        "score": 0.0176,
+        "base_score": 0.0176,
+        "non_iid_used": 0.1718,
+        "non_iid": 0.1718,
+        "true_non_iid": 0.2002,
+        "tolerance": 0.0773,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.013465,
+          "variance": 2e-05,
+          "cosine": 0.595247,
+          "distance": 1.655423
+        },
+        "signals": {
+          "magnitude": 0.0314,
+          "variance": 0.0329,
+          "cosine": 0.0,
+          "distance": 0.0245,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.029,
+          "variance": 0.0329,
+          "cosine": 0.0,
+          "distance": 0.0226,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 10,
+        "classification": "benign",
+        "score": 0.0175,
+        "base_score": 0.0175,
+        "non_iid_used": 0.1847,
+        "non_iid": 0.1847,
+        "true_non_iid": 0.1122,
+        "tolerance": 0.0831,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.035878,
+          "variance": 2e-05,
+          "cosine": 0.63122,
+          "distance": 1.638395
+        },
+        "signals": {
+          "magnitude": 0.0383,
+          "variance": 0.0398,
+          "cosine": 0.0,
+          "distance": 0.0169,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.0351,
+          "variance": 0.0398,
+          "cosine": 0.0,
+          "distance": 0.0155,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 11,
+        "classification": "benign",
+        "score": 0.078,
+        "base_score": 0.078,
+        "non_iid_used": 0.154,
+        "non_iid": 0.154,
+        "true_non_iid": 0.2541,
+        "tolerance": 0.0693,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 1.572717,
+          "variance": 1.2e-05,
+          "cosine": 0.470325,
+          "distance": 1.392137
+        },
+        "signals": {
+          "magnitude": 0.1041,
+          "variance": 0.0964,
+          "cosine": 0.1077,
+          "distance": 0.0932,
+          "isolation_forest": 0.0004
+        },
+        "adjusted_signals": {
+          "magnitude": 0.0969,
+          "variance": 0.0964,
+          "cosine": 0.1077,
+          "distance": 0.0868,
+          "isolation_forest": 0.0004
+        },
+        "kmeans_cluster": 1
+      },
+      {
+        "client_id": 12,
+        "classification": "non_iid_benign",
+        "score": 0.2993,
+        "base_score": 0.2993,
+        "non_iid_used": 0.3213,
+        "non_iid": 0.3213,
+        "true_non_iid": 0.6876,
+        "tolerance": 0.1446,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 0.909612,
+          "variance": 4e-06,
+          "cosine": 0.172728,
+          "distance": 1.131425
+        },
+        "signals": {
+          "magnitude": 0.308,
+          "variance": 0.2311,
+          "cosine": 0.6397,
+          "distance": 0.2098,
+          "isolation_forest": 0.2992
+        },
+        "adjusted_signals": {
+          "magnitude": 0.2634,
+          "variance": 0.2311,
+          "cosine": 0.6397,
+          "distance": 0.1795,
+          "isolation_forest": 0.2992
+        },
+        "kmeans_cluster": 1
+      },
+      {
+        "client_id": 13,
+        "classification": "benign",
+        "score": 0.1657,
+        "base_score": 0.1657,
+        "non_iid_used": 0.1961,
+        "non_iid": 0.1961,
+        "true_non_iid": 0.461,
+        "tolerance": 0.0883,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 1.255153,
+          "variance": 8e-06,
+          "cosine": 0.351724,
+          "distance": 1.243318
+        },
+        "signals": {
+          "magnitude": 0.2017,
+          "variance": 0.1699,
+          "cosine": 0.3197,
+          "distance": 0.1598,
+          "isolation_forest": 0.0393
+        },
+        "adjusted_signals": {
+          "magnitude": 0.1839,
+          "variance": 0.1699,
+          "cosine": 0.3197,
+          "distance": 0.1457,
+          "isolation_forest": 0.0393
+        },
+        "kmeans_cluster": 1
+      },
+      {
+        "client_id": 14,
+        "classification": "benign",
+        "score": 0.0345,
+        "base_score": 0.0345,
+        "non_iid_used": 0.1282,
+        "non_iid": 0.1282,
+        "true_non_iid": 0.2199,
+        "tolerance": 0.0577,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 1.759315,
+          "variance": 1.5e-05,
+          "cosine": 0.566796,
+          "distance": 1.457075
+        },
+        "signals": {
+          "magnitude": 0.0467,
+          "variance": 0.0456,
+          "cosine": 0.0,
+          "distance": 0.0642,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.044,
+          "variance": 0.0456,
+          "cosine": 0.0,
+          "distance": 0.0605,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 15,
+        "classification": "suspicious",
+        "score": 0.3923,
+        "base_score": 0.3923,
+        "non_iid_used": 0.3336,
+        "non_iid": 0.3336,
+        "true_non_iid": 0.7501,
+        "tolerance": 0.1501,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 0.786643,
+          "variance": 3e-06,
+          "cosine": 0.06915,
+          "distance": 1.116136
+        },
+        "signals": {
+          "magnitude": 0.3458,
+          "variance": 0.2484,
+          "cosine": 0.8248,
+          "distance": 0.2167,
+          "isolation_forest": 0.5942
+        },
+        "adjusted_signals": {
+          "magnitude": 0.2939,
+          "variance": 0.2484,
+          "cosine": 0.8248,
+          "distance": 0.1841,
+          "isolation_forest": 0.5942
+        },
+        "kmeans_cluster": 1
+      },
+      {
+        "client_id": 16,
+        "classification": "benign",
+        "score": 0.0537,
+        "base_score": 0.0537,
+        "non_iid_used": 0.1922,
+        "non_iid": 0.1922,
+        "true_non_iid": 0.1942,
+        "tolerance": 0.0865,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.178871,
+          "variance": 2.3e-05,
+          "cosine": 0.599469,
+          "distance": 1.803126
+        },
+        "signals": {
+          "magnitude": 0.0823,
+          "variance": 0.089,
+          "cosine": 0.0,
+          "distance": 0.0906,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.0752,
+          "variance": 0.089,
+          "cosine": 0.0,
+          "distance": 0.0827,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 17,
+        "classification": "non_iid_benign",
+        "score": 0.045,
+        "base_score": 0.045,
+        "non_iid_used": 0.228,
+        "non_iid": 0.228,
+        "true_non_iid": 0.2594,
+        "tolerance": 0.1026,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.13233,
+          "variance": 2.2e-05,
+          "cosine": 0.581163,
+          "distance": 1.778805
+        },
+        "signals": {
+          "magnitude": 0.068,
+          "variance": 0.0728,
+          "cosine": 0.0,
+          "distance": 0.0797,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.061,
+          "variance": 0.0728,
+          "cosine": 0.0,
+          "distance": 0.0715,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 18,
+        "classification": "benign",
+        "score": 0.2099,
+        "base_score": 0.2099,
+        "non_iid_used": 0.1884,
+        "non_iid": 0.1884,
+        "true_non_iid": 0.427,
+        "tolerance": 0.0848,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 1.213841,
+          "variance": 7e-06,
+          "cosine": 0.236017,
+          "distance": 1.30641
+        },
+        "signals": {
+          "magnitude": 0.2144,
+          "variance": 0.1783,
+          "cosine": 0.5265,
+          "distance": 0.1316,
+          "isolation_forest": 0.1252
+        },
+        "adjusted_signals": {
+          "magnitude": 0.1963,
+          "variance": 0.1783,
+          "cosine": 0.5265,
+          "distance": 0.1204,
+          "isolation_forest": 0.1252
+        },
+        "kmeans_cluster": 1
+      },
+      {
+        "client_id": 19,
+        "classification": "benign",
+        "score": 0.0742,
+        "base_score": 0.0742,
+        "non_iid_used": 0.1748,
+        "non_iid": 0.1748,
+        "true_non_iid": 0.3289,
+        "tolerance": 0.0787,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 1.903833,
+          "variance": 1.8e-05,
+          "cosine": 0.372378,
+          "distance": 1.77238
+        },
+        "signals": {
+          "magnitude": 0.0023,
+          "variance": 0.0023,
+          "cosine": 0.2828,
+          "distance": 0.0768,
+          "isolation_forest": 0.0308
+        },
+        "adjusted_signals": {
+          "magnitude": 0.0021,
+          "variance": 0.0023,
+          "cosine": 0.2828,
+          "distance": 0.0708,
+          "isolation_forest": 0.0308
+        },
+        "kmeans_cluster": 0
+      }
+    ],
+    "confusion": [
+      [
+        856,
+        2,
+        1,
+        6,
+        17,
+        61,
+        3,
+        36,
+        17,
+        1
+      ],
+      [
+        6,
+        770,
+        27,
+        11,
+        28,
+        20,
+        103,
+        10,
+        11,
+        14
+      ],
+      [
+        12,
+        33,
+        646,
+        124,
+        8,
+        44,
+        90,
+        20,
+        16,
+        7
+      ],
+      [
+        4,
+        6,
+        18,
+        942,
+        6,
+        7,
+        5,
+        7,
+        2,
+        3
+      ],
+      [
+        119,
+        21,
+        26,
+        34,
+        666,
+        20,
+        58,
+        21,
+        24,
+        11
+      ],
+      [
+        9,
+        16,
+        64,
+        31,
+        10,
+        836,
+        22,
+        2,
+        10,
+        0
+      ],
+      [
+        5,
+        13,
+        57,
+        26,
+        29,
+        12,
+        849,
+        7,
+        2,
+        0
+      ],
+      [
+        24,
+        13,
+        17,
+        8,
+        63,
+        21,
+        61,
+        754,
+        27,
+        12
+      ],
+      [
+        11,
+        46,
+        11,
+        76,
+        1,
+        35,
+        47,
+        2,
+        770,
+        1
+      ],
+      [
+        17,
+        56,
+        102,
+        9,
+        84,
+        7,
+        25,
+        75,
+        23,
+        602
+      ]
+    ],
+    "feature_matrix": {
+      "client_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "columns": [
+        "cosine",
+        "distance",
+        "magnitude",
+        "variance"
+      ],
+      "rows": [
+        [
+          0.526419,
+          1.992517,
+          2.303914,
+          2.6e-05
+        ],
+        [
+          0.119502,
+          1.2612,
+          1.040323,
+          5e-06
+        ],
+        [
+          0.484424,
+          2.194863,
+          2.476492,
+          3e-05
+        ],
+        [
+          0.591701,
+          2.072932,
+          2.458747,
+          2.9e-05
+        ],
+        [
+          0.547066,
+          1.618696,
+          1.918667,
+          1.8e-05
+        ],
+        [
+          0.540727,
+          1.215889,
+          1.443183,
+          1e-05
+        ],
+        [
+          0.534751,
+          2.123571,
+          2.452505,
+          2.9e-05
+        ],
+        [
+          0.487872,
+          1.569044,
+          1.797175,
+          1.6e-05
+        ],
+        [
+          0.619843,
+          1.582588,
+          1.961529,
+          1.9e-05
+        ],
+        [
+          0.595247,
+          1.655423,
+          2.013465,
+          2e-05
+        ],
+        [
+          0.63122,
+          1.638395,
+          2.035878,
+          2e-05
+        ],
+        [
+          0.470325,
+          1.392137,
+          1.572717,
+          1.2e-05
+        ],
+        [
+          0.172728,
+          1.131425,
+          0.909612,
+          4e-06
+        ],
+        [
+          0.351724,
+          1.243318,
+          1.255153,
+          8e-06
+        ],
+        [
+          0.566796,
+          1.457075,
+          1.759315,
+          1.5e-05
+        ],
+        [
+          0.06915,
+          1.116136,
+          0.786643,
+          3e-06
+        ],
+        [
+          0.599469,
+          1.803126,
+          2.178871,
+          2.3e-05
+        ],
+        [
+          0.581163,
+          1.778805,
+          2.13233,
+          2.2e-05
+        ],
+        [
+          0.236017,
+          1.30641,
+          1.213841,
+          7e-06
+        ],
+        [
+          0.372378,
+          1.77238,
+          1.903833,
+          1.8e-05
+        ]
+      ]
+    },
+    "signal_matrix": {
+      "client_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "columns": [
+        "cosine",
+        "distance",
+        "isolation_forest",
+        "magnitude",
+        "variance"
+      ],
+      "rows": [
+        [
+          0.0074,
+          0.1753,
+          0.0604,
+          0.1207,
+          0.1352
+        ],
+        [
+          0.7348,
+          0.1518,
+          0.2519,
+          0.2678,
+          0.2102
+        ],
+        [
+          0.0825,
+          0.2657,
+          0.4043,
+          0.1738,
+          0.2019
+        ],
+        [
+          0.0,
+          0.2112,
+          0.132,
+          0.1683,
+          0.195
+        ],
+        [
+          0.0,
+          0.0081,
+          0.0,
+          0.0023,
+          0.0023
+        ],
+        [
+          0.0,
+          0.1721,
+          0.1094,
+          0.1439,
+          0.1284
+        ],
+        [
+          0.0,
+          0.2339,
+          0.0738,
+          0.1664,
+          0.1931
+        ],
+        [
+          0.0763,
+          0.0141,
+          0.0,
+          0.0351,
+          0.0347
+        ],
+        [
+          0.0,
+          0.0081,
+          0.0,
+          0.0155,
+          0.0159
+        ],
+        [
+          0.0,
+          0.0245,
+          0.0,
+          0.0314,
+          0.0329
+        ],
+        [
+          0.0,
+          0.0169,
+          0.0,
+          0.0383,
+          0.0398
+        ],
+        [
+          0.1077,
+          0.0932,
+          0.0004,
+          0.1041,
+          0.0964
+        ],
+        [
+          0.6397,
+          0.2098,
+          0.2992,
+          0.308,
+          0.2311
+        ],
+        [
+          0.3197,
+          0.1598,
+          0.0393,
+          0.2017,
+          0.1699
+        ],
+        [
+          0.0,
+          0.0642,
+          0.0,
+          0.0467,
+          0.0456
+        ],
+        [
+          0.8248,
+          0.2167,
+          0.5942,
+          0.3458,
+          0.2484
+        ],
+        [
+          0.0,
+          0.0906,
+          0.0,
+          0.0823,
+          0.089
+        ],
+        [
+          0.0,
+          0.0797,
+          0.0,
+          0.068,
+          0.0728
+        ],
+        [
+          0.5265,
+          0.1316,
+          0.1252,
+          0.2144,
+          0.1783
+        ],
+        [
+          0.2828,
+          0.0768,
+          0.0308,
+          0.0023,
+          0.0023
+        ]
+      ]
+    },
+    "similarity": [
+      [
+        1.0,
+        0.2103,
+        0.2883,
+        0.4155,
+        0.2519,
+        0.3207,
+        0.3609,
+        0.3609,
+        0.3649,
+        0.2329,
+        0.2548,
+        0.1049,
+        0.0903,
+        0.1051,
+        0.2733,
+        0.0542,
+        0.2647,
+        0.1989,
+        0.1272,
+        0.2475
+      ],
+      [
+        0.2103,
+        1.0,
+        0.1167,
+        0.1098,
+        0.012,
+        0.1569,
+        0.1159,
+        0.2172,
+        0.1078,
+        -0.015,
+        0.0067,
+        0.0217,
+        -0.1166,
+        -0.0098,
+        0.0031,
+        -0.1469,
+        0.0101,
+        0.0076,
+        -0.0442,
+        -0.0421
+      ],
+      [
+        0.2883,
+        0.1167,
+        1.0,
+        0.3928,
+        0.2745,
+        0.2548,
+        0.4356,
+        0.2581,
+        0.3096,
+        0.3184,
+        0.2443,
+        0.3244,
+        -0.0573,
+        0.0257,
+        0.1563,
+        0.0619,
+        0.1739,
+        0.2028,
+        0.0971,
+        0.1626
+      ],
+      [
+        0.4155,
+        0.1098,
+        0.3928,
+        1.0,
+        0.3224,
+        0.3141,
+        0.3875,
+        0.3237,
+        0.4222,
+        0.3477,
+        0.3322,
+        0.2267,
+        0.057,
+        0.1306,
+        0.2845,
+        0.0193,
+        0.29,
+        0.2497,
+        0.204,
+        0.2381
+      ],
+      [
+        0.2519,
+        0.012,
+        0.2745,
+        0.3224,
+        1.0,
+        0.2885,
+        0.281,
+        0.2889,
+        0.3691,
+        0.3221,
+        0.3477,
+        0.3353,
+        0.0012,
+        0.1036,
+        0.262,
+        0.004,
+        0.3251,
+        0.2621,
+        0.1867,
+        0.2676
+      ],
+      [
+        0.3207,
+        0.1569,
+        0.2548,
+        0.3141,
+        0.2885,
+        1.0,
+        0.277,
+        0.2649,
+        0.354,
+        0.2998,
+        0.3435,
+        0.2587,
+        0.0876,
+        0.2146,
+        0.288,
+        0.0102,
+        0.3189,
+        0.2998,
+        0.084,
+        0.1253
+      ],
+      [
+        0.3609,
+        0.1159,
+        0.4356,
+        0.3875,
+        0.281,
+        0.277,
+        1.0,
+        0.3865,
+        0.3436,
+        0.396,
+        0.3104,
+        0.2565,
+        0.0345,
+        0.0357,
+        0.2617,
+        0.0373,
+        0.2024,
+        0.2543,
+        0.0097,
+        0.1299
+      ],
+      [
+        0.3609,
+        0.2172,
+        0.2581,
+        0.3237,
+        0.2889,
+        0.2649,
+        0.3865,
+        1.0,
+        0.3335,
+        0.2637,
+        0.2524,
+        0.2189,
+        0.0296,
+        0.0457,
+        0.1864,
+        -0.0129,
+        0.2194,
+        0.2023,
+        0.073,
+        0.1611
+      ],
+      [
+        0.3649,
+        0.1078,
+        0.3096,
+        0.4222,
+        0.3691,
+        0.354,
+        0.3436,
+        0.3335,
+        1.0,
+        0.3884,
+        0.3824,
+        0.3085,
+        0.0915,
+        0.2155,
+        0.3193,
+        0.0321,
+        0.3622,
+        0.3287,
+        0.1366,
+        0.1768
+      ],
+      [
+        0.2329,
+        -0.015,
+        0.3184,
+        0.3477,
+        0.3221,
+        0.2998,
+        0.396,
+        0.2637,
+        0.3884,
+        1.0,
+        0.4497,
+        0.4215,
+        0.0839,
+        0.2333,
+        0.3175,
+        -0.0006,
+        0.2825,
+        0.37,
+        0.0267,
+        0.0998
+      ],
+      [
+        0.2548,
+        0.0067,
+        0.2443,
+        0.3322,
+        0.3477,
+        0.3435,
+        0.3104,
+        0.2524,
+        0.3824,
+        0.4497,
+        1.0,
+        0.3707,
+        0.0947,
+        0.2813,
+        0.3962,
+        0.0311,
+        0.4245,
+        0.4728,
+        0.0554,
+        0.1262
+      ],
+      [
+        0.1049,
+        0.0217,
+        0.3244,
+        0.2267,
+        0.3353,
+        0.2587,
+        0.2565,
+        0.2189,
+        0.3085,
+        0.4215,
+        0.3707,
+        1.0,
+        -0.0856,
+        0.1866,
+        0.1793,
+        0.0203,
+        0.2194,
+        0.2918,
+        -0.0086,
+        0.0626
+      ],
+      [
+        0.0903,
+        -0.1166,
+        -0.0573,
+        0.057,
+        0.0012,
+        0.0876,
+        0.0345,
+        0.0296,
+        0.0915,
+        0.0839,
+        0.0947,
+        -0.0856,
+        1.0,
+        0.3731,
+        0.1174,
+        -0.0614,
+        0.1277,
+        0.0944,
+        0.0028,
+        0.0318
+      ],
+      [
+        0.1051,
+        -0.0098,
+        0.0257,
+        0.1306,
+        0.1036,
+        0.2146,
+        0.0357,
+        0.0457,
+        0.2155,
+        0.2333,
+        0.2813,
+        0.1866,
+        0.3731,
+        1.0,
+        0.2651,
+        -0.0649,
+        0.3081,
+        0.3231,
+        -0.0879,
+        -0.0496
+      ],
+      [
+        0.2733,
+        0.0031,
+        0.1563,
+        0.2845,
+        0.262,
+        0.288,
+        0.2617,
+        0.1864,
+        0.3193,
+        0.3175,
+        0.3962,
+        0.1793,
+        0.1174,
+        0.2651,
+        1.0,
+        0.0151,
+        0.4562,
+        0.4526,
+        0.1391,
+        0.2059
+      ],
+      [
+        0.0542,
+        -0.1469,
+        0.0619,
+        0.0193,
+        0.004,
+        0.0102,
+        0.0373,
+        -0.0129,
+        0.0321,
+        -0.0006,
+        0.0311,
+        0.0203,
+        -0.0614,
+        -0.0649,
+        0.0151,
+        1.0,
+        0.0876,
+        0.0492,
+        -0.0452,
+        0.0789
+      ],
+      [
+        0.2647,
+        0.0101,
+        0.1739,
+        0.29,
+        0.3251,
+        0.3189,
+        0.2024,
+        0.2194,
+        0.3622,
+        0.2825,
+        0.4245,
+        0.2194,
+        0.1277,
+        0.3081,
+        0.4562,
+        0.0876,
+        1.0,
+        0.4869,
+        0.1454,
+        0.2698
+      ],
+      [
+        0.1989,
+        0.0076,
+        0.2028,
+        0.2497,
+        0.2621,
+        0.2998,
+        0.2543,
+        0.2023,
+        0.3287,
+        0.37,
+        0.4728,
+        0.2918,
+        0.0944,
+        0.3231,
+        0.4526,
+        0.0492,
+        0.4869,
+        1.0,
+        0.0449,
+        0.1496
+      ],
+      [
+        0.1272,
+        -0.0442,
+        0.0971,
+        0.204,
+        0.1867,
+        0.084,
+        0.0097,
+        0.073,
+        0.1366,
+        0.0267,
+        0.0554,
+        -0.0086,
+        0.0028,
+        -0.0879,
+        0.1391,
+        -0.0452,
+        0.1454,
+        0.0449,
+        1.0,
+        0.3633
+      ],
+      [
+        0.2475,
+        -0.0421,
+        0.1626,
+        0.2381,
+        0.2676,
+        0.1253,
+        0.1299,
+        0.1611,
+        0.1768,
+        0.0998,
+        0.1262,
+        0.0626,
+        0.0318,
+        -0.0496,
+        0.2059,
+        0.0789,
+        0.2698,
+        0.1496,
+        0.3633,
+        1.0
+      ]
+    ],
+    "non_iid_source": "estimated",
+    "thresholds": {
+      "mode": "adaptive",
+      "malicious": 0.45,
+      "suspicious": 0.32727272727272727,
+      "configured_malicious": 0.55,
+      "configured_suspicious": 0.4,
+      "non_iid_benign": 0.2,
+      "sybil_similarity": 0.6254946253187711,
+      "sybil_similarity_mode": "adaptive",
+      "malicious_reason": "Adaptive score threshold (median + 2.0 robust \u03c3), clipped to [0.45, 0.70]. Chosen instead of a stringent fixed 0.62 so the cut tracks each round's score scale across MNIST / Fashion-MNIST / KMNIST / CIFAR-10, keeps honest Non-IID clients below the malicious line, and still removes coordinated Sybil / high-anomaly attackers. Floor 0.45 avoids flagging everyone in a quiet round; cap 0.70 prevents the rule from becoming lax when scores inflate. [this round: median=0.092, MAD_scale=0.102, raw_cut=0.297, effective_malicious=0.450, effective_suspicious=0.327]",
+      "suspicious_reason": "Suspicious band sits at 75% of the effective malicious cut (or the configured suspicious_threshold under fixed mode). These clients are logged but not removed by default, so a softer watch-list does not harm FedAvg accuracy.",
+      "sybil_similarity_reason": "Sybil edge threshold is adaptive (median + 2.5 robust \u03c3 of off-diagonal pairwise cosines). Fixed 0.95 is dataset-/split-dependent and too stringent under Non-IID FL; 2.5\u03c3 keeps honest chance pairs below the cut while linking copy-groups."
+    },
+    "repeat": 0
+  },
+  {
+    "type": "seed_completed",
+    "seed": 42,
+    "summary": {
+      "seed": 42,
+      "final_accuracy": 0.7691,
+      "final_loss": 0.7320416000366211,
+      "final_macro_f1": 0.7672551035152612,
+      "best_accuracy": 0.7691,
+      "mean_detection_precision": 0.0,
+      "mean_detection_recall": 0.0,
+      "mean_detection_f1": 0.0,
+      "pooled_precision": 0.0,
+      "pooled_recall": 0.0,
+      "pooled_f1": 0.0,
+      "mean_false_positive_rate": 0.0,
+      "total_false_positives": 0,
+      "total_false_negatives": 0,
+      "non_iid_clients_removed": 0,
+      "final_backdoor_success_rate": null,
+      "duration_seconds": 203.61
+    },
+    "confusion": [
+      [
+        856,
+        2,
+        1,
+        6,
+        17,
+        61,
+        3,
+        36,
+        17,
+        1
+      ],
+      [
+        6,
+        770,
+        27,
+        11,
+        28,
+        20,
+        103,
+        10,
+        11,
+        14
+      ],
+      [
+        12,
+        33,
+        646,
+        124,
+        8,
+        44,
+        90,
+        20,
+        16,
+        7
+      ],
+      [
+        4,
+        6,
+        18,
+        942,
+        6,
+        7,
+        5,
+        7,
+        2,
+        3
+      ],
+      [
+        119,
+        21,
+        26,
+        34,
+        666,
+        20,
+        58,
+        21,
+        24,
+        11
+      ],
+      [
+        9,
+        16,
+        64,
+        31,
+        10,
+        836,
+        22,
+        2,
+        10,
+        0
+      ],
+      [
+        5,
+        13,
+        57,
+        26,
+        29,
+        12,
+        849,
+        7,
+        2,
+        0
+      ],
+      [
+        24,
+        13,
+        17,
+        8,
+        63,
+        21,
+        61,
+        754,
+        27,
+        12
+      ],
+      [
+        11,
+        46,
+        11,
+        76,
+        1,
+        35,
+        47,
+        2,
+        770,
+        1
+      ],
+      [
+        17,
+        56,
+        102,
+        9,
+        84,
+        7,
+        25,
+        75,
+        23,
+        602
+      ]
+    ],
+    "repeat": 0
+  },
+  {
+    "type": "run_completed",
+    "seeds": [
+      42
+    ],
+    "per_seed": [
+      {
+        "seed": 42,
+        "final_accuracy": 0.7691,
+        "final_loss": 0.7320416000366211,
+        "final_macro_f1": 0.7672551035152612,
+        "best_accuracy": 0.7691,
+        "mean_detection_precision": 0.0,
+        "mean_detection_recall": 0.0,
+        "mean_detection_f1": 0.0,
+        "pooled_precision": 0.0,
+        "pooled_recall": 0.0,
+        "pooled_f1": 0.0,
+        "mean_false_positive_rate": 0.0,
+        "total_false_positives": 0,
+        "total_false_negatives": 0,
+        "non_iid_clients_removed": 0,
+        "final_backdoor_success_rate": null,
+        "duration_seconds": 203.61
+      }
+    ],
+    "aggregate": {
+      "seed": {
+        "mean": 42.0,
+        "std": 0.0,
+        "min": 42.0,
+        "max": 42.0,
+        "values": [
+          42.0
+        ]
+      },
+      "final_accuracy": {
+        "mean": 0.7691,
+        "std": 0.0,
+        "min": 0.7691,
+        "max": 0.7691,
+        "values": [
+          0.7691
+        ]
+      },
+      "final_loss": {
+        "mean": 0.7320416000366211,
+        "std": 0.0,
+        "min": 0.7320416000366211,
+        "max": 0.7320416000366211,
+        "values": [
+          0.7320416000366211
+        ]
+      },
+      "final_macro_f1": {
+        "mean": 0.7672551035152612,
+        "std": 0.0,
+        "min": 0.7672551035152612,
+        "max": 0.7672551035152612,
+        "values": [
+          0.7672551035152612
+        ]
+      },
+      "best_accuracy": {
+        "mean": 0.7691,
+        "std": 0.0,
+        "min": 0.7691,
+        "max": 0.7691,
+        "values": [
+          0.7691
+        ]
+      },
+      "mean_detection_precision": {
+        "mean": 0.0,
+        "std": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "values": [
+          0.0
+        ]
+      },
+      "mean_detection_recall": {
+        "mean": 0.0,
+        "std": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "values": [
+          0.0
+        ]
+      },
+      "mean_detection_f1": {
+        "mean": 0.0,
+        "std": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "values": [
+          0.0
+        ]
+      },
+      "pooled_precision": {
+        "mean": 0.0,
+        "std": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "values": [
+          0.0
+        ]
+      },
+      "pooled_recall": {
+        "mean": 0.0,
+        "std": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "values": [
+          0.0
+        ]
+      },
+      "pooled_f1": {
+        "mean": 0.0,
+        "std": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "values": [
+          0.0
+        ]
+      },
+      "mean_false_positive_rate": {
+        "mean": 0.0,
+        "std": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "values": [
+          0.0
+        ]
+      },
+      "total_false_positives": {
+        "mean": 0.0,
+        "std": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "values": [
+          0.0
+        ]
+      },
+      "total_false_negatives": {
+        "mean": 0.0,
+        "std": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "values": [
+          0.0
+        ]
+      },
+      "non_iid_clients_removed": {
+        "mean": 0.0,
+        "std": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "values": [
+          0.0
+        ]
+      },
+      "duration_seconds": {
+        "mean": 203.61,
+        "std": 0.0,
+        "min": 203.61,
+        "max": 203.61,
+        "values": [
+          203.61
+        ]
+      }
+    }
+  }
+]

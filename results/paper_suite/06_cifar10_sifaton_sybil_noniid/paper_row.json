@@ -1,0 +1,223 @@
+{
+  "name": "sybil_noniid_cifar10",
+  "folder": "results\\paper_suite\\06_cifar10_sifaton_sybil_noniid",
+  "dataset": "cifar10",
+  "display_name": "CIFAR-10 (Sifaton / see-far-ten)",
+  "description": "Natural-image object recognition: 32\u00d732 RGB images across 10 classes (airplane, automobile, bird, cat, deer, dog, frog, horse, ship, truck). 50,000 training and 10,000 test images. Often referred to colloquially as \u201cSifaton\u201d (CIFAR-ten).",
+  "num_clients": 20,
+  "num_rounds": 12,
+  "repeats": 3,
+  "num_attackers": 4,
+  "num_honest_clients": 16,
+  "true_malicious": [
+    1,
+    2,
+    9,
+    17
+  ],
+  "threshold_policy": {
+    "mode": "adaptive",
+    "configured_malicious": 0.55,
+    "configured_suspicious": 0.4,
+    "adaptive_score_z": 2.0,
+    "malicious_floor": 0.45,
+    "malicious_cap": 0.7,
+    "malicious_reason": "Adaptive score threshold (median + 2.0 robust \u03c3), clipped to [0.45, 0.70]. Chosen instead of a stringent fixed 0.62 so the cut tracks each round's score scale across MNIST / Fashion-MNIST / KMNIST / CIFAR-10, keeps honest Non-IID clients below the malicious line, and still removes coordinated Sybil / high-anomaly attackers. Floor 0.45 avoids flagging everyone in a quiet round; cap 0.70 prevents the rule from becoming lax when scores inflate.",
+    "suspicious_reason": "Suspicious band sits at 75% of the effective malicious cut (or the configured suspicious_threshold under fixed mode). These clients are logged but not removed by default, so a softer watch-list does not harm FedAvg accuracy.",
+    "sybil_similarity_mode": "adaptive",
+    "sybil_adaptive_z": 3.0,
+    "sybil_similarity_reason": "Sybil edge threshold is adaptive (median + 3.0 robust \u03c3 of off-diagonal pairwise cosines). A fixed 0.95 is split-dependent and overly stringent under strong Non-IID (honest updates rarely reach 0.95) while under-selective under IID. Adaptive 3\u03c3 tracks the round's baseline so copy-groups still link without treating ordinary honest pairs as a Sybil clique."
+  },
+  "final_accuracy": 0.3833333333333333,
+  "pooled_precision": 0.5166666666666667,
+  "pooled_recall": 0.45138888888888884,
+  "pooled_f1": 0.46900017032873453,
+  "mean_fpr": 0.03993055555555556,
+  "honest_removed": 7.666666666666667,
+  "total_false_negatives": 4,
+  "aggregate": {
+    "seed": {
+      "mean": 43.0,
+      "std": 1.0,
+      "min": 42.0,
+      "max": 44.0,
+      "values": [
+        42.0,
+        43.0,
+        44.0
+      ]
+    },
+    "final_accuracy": {
+      "mean": 0.3833333333333333,
+      "std": 0.017978134868037152,
+      "min": 0.3664,
+      "max": 0.4022,
+      "values": [
+        0.4022,
+        0.3664,
+        0.3814
+      ]
+    },
+    "final_loss": {
+      "mean": 1.677605749511719,
+      "std": 0.0428350676974469,
+      "min": 1.6319197143554687,
+      "max": 1.7168631713867188,
+      "values": [
+        1.6319197143554687,
+        1.7168631713867188,
+        1.6840343627929688
+      ]
+    },
+    "final_macro_f1": {
+      "mean": 0.3552607919169681,
+      "std": 0.02679024828044359,
+      "min": 0.3266098517834829,
+      "max": 0.3796887431160067,
+      "values": [
+        0.3796887431160067,
+        0.3266098517834829,
+        0.3594837808514145
+      ]
+    },
+    "best_accuracy": {
+      "mean": 0.4058,
+      "std": 0.023822678270924942,
+      "min": 0.3814,
+      "max": 0.429,
+      "values": [
+        0.429,
+        0.407,
+        0.3814
+      ]
+    },
+    "mean_detection_precision": {
+      "mean": 0.3962962962962963,
+      "std": 0.37024071804761227,
+      "min": 0.0,
+      "max": 0.7333333333333334,
+      "values": [
+        0.7333333333333334,
+        0.45555555555555555,
+        0.0
+      ]
+    },
+    "mean_detection_recall": {
+      "mean": 0.45138888888888884,
+      "std": 0.45849113445122397,
+      "min": 0.0,
+      "max": 0.9166666666666666,
+      "values": [
+        0.9166666666666666,
+        0.4375,
+        0.0
+      ]
+    },
+    "mean_detection_f1": {
+      "mean": 0.412962962962963,
+      "std": 0.4075210279274161,
+      "min": 0.0,
+      "max": 0.8148148148148149,
+      "values": [
+        0.8148148148148149,
+        0.4240740740740741,
+        0.0
+      ]
+    },
+    "pooled_precision": {
+      "mean": 0.5166666666666667,
+      "std": 0.44814432199162507,
+      "min": 0.0,
+      "max": 0.8,
+      "values": [
+        0.8,
+        0.75,
+        0.0
+      ]
+    },
+    "pooled_recall": {
+      "mean": 0.45138888888888884,
+      "std": 0.45849113445122397,
+      "min": 0.0,
+      "max": 0.9166666666666666,
+      "values": [
+        0.9166666666666666,
+        0.4375,
+        0.0
+      ]
+    },
+    "pooled_f1": {
+      "mean": 0.46900017032873453,
+      "std": 0.43328077200465237,
+      "min": 0.0,
+      "max": 0.854368932038835,
+      "values": [
+        0.854368932038835,
+        0.5526315789473685,
+        0.0
+      ]
+    },
+    "mean_false_positive_rate": {
+      "mean": 0.03993055555555556,
+      "std": 0.01591172116304111,
+      "min": 0.026041666666666668,
+      "max": 0.057291666666666664,
+      "values": [
+        0.057291666666666664,
+        0.036458333333333336,
+        0.026041666666666668
+      ]
+    },
+    "total_false_positives": {
+      "mean": 7.666666666666667,
+      "std": 3.055050463303893,
+      "min": 5.0,
+      "max": 11.0,
+      "values": [
+        11.0,
+        7.0,
+        5.0
+      ]
+    },
+    "total_false_negatives": {
+      "mean": 26.333333333333332,
+      "std": 22.007574453658755,
+      "min": 4.0,
+      "max": 48.0,
+      "values": [
+        4.0,
+        27.0,
+        48.0
+      ]
+    },
+    "non_iid_clients_removed": {
+      "mean": 7.666666666666667,
+      "std": 3.055050463303893,
+      "min": 5.0,
+      "max": 11.0,
+      "values": [
+        11.0,
+        7.0,
+        5.0
+      ]
+    },
+    "duration_seconds": {
+      "mean": 167.43999999999997,
+      "std": 3.123907809139057,
+      "min": 164.78,
+      "max": 170.88,
+      "values": [
+        164.78,
+        170.88,
+        166.66
+      ]
+    }
+  },
+  "accuracy_reasons": [
+    "Accuracy is substantially lower than MNIST-family tasks because (1) colour natural images need richer features than a small CNN with one local epoch typically learns, (2) classes are visually confusable (cat/dog, automobile/truck), (3) paper sweeps often subsample training for runtime, and (4) Non-IID silos leave each client with incomplete class coverage. Detection quality can remain high even when absolute classification accuracy is modest\u2014those two metrics measure different things.",
+    "7 honest client-round(s) were removed (false positives), which can shrink useful gradient diversity and slightly hurt global accuracy under Non-IID data.",
+    "4 attacker client-round(s) were missed (false negatives). Residual poisoned updates that enter FedAvg bias the global model and reduce test accuracy, especially in early rounds before coordination/anomaly signals separate.",
+    "Mean false-positive rate was 0.040, indicating some over-filtering of honest updates.",
+    "Task difficulty dominates absolute accuracy here: detection F1 should be read separately from classification accuracy."
+  ]
+}

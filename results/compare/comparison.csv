@@ -1,0 +1,4 @@
+dataset,accuracy_%,macro_f1_%,det_precision,det_recall,det_f1,mean_FPR,honest_removed,true_attackers
+mnist,97.76,97.74,1.000,0.938,0.968,0.000,0,0;1;7;13
+fashion_mnist,83.71,83.09,1.000,1.000,1.000,0.000,0,0;1;7;13
+kmnist,89.68,89.70,1.000,1.000,1.000,0.000,0,0;1;7;13

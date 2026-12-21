@@ -1,0 +1,39 @@
+{
+  "name": "smoke_adaptive",
+  "seed": 42,
+  "repeats": 1,
+  "federation": {
+    "num_clients": 8,
+    "num_rounds": 2,
+    "local_epochs": 1,
+    "batch_size": 32,
+    "lr": 0.01
+  },
+  "data": {
+    "dataset": "mnist",
+    "split": "dirichlet",
+    "dirichlet_alpha_min": 0.1,
+    "dirichlet_alpha_max": 2.0,
+    "train_fraction": 0.2
+  },
+  "attacks": {
+    "specs": [
+      {
+        "type": "sybil",
+        "params": {
+          "size": 3,
+          "payload": "label_flip",
+          "payload_params": { "mode": "reverse" },
+          "jitter": 0.1
+        }
+      }
+    ]
+  },
+  "detection": {
+    "threshold_mode": "adaptive",
+    "non_iid": { "source": "estimated" },
+    "sybil": { "mode": "group_evidence", "similarity_mode": "adaptive" }
+  },
+  "aggregation": { "method": "fedavg" },
+  "output": { "include_client_detail": true }
+}

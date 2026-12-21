@@ -1,0 +1,2145 @@
+[
+  {
+    "type": "run_started",
+    "seeds": [
+      42
+    ],
+    "config": {
+      "name": "smoke_adaptive",
+      "seed": 42,
+      "repeats": 1,
+      "device": "auto",
+      "federation": {
+        "num_clients": 8,
+        "num_rounds": 2,
+        "local_epochs": 1,
+        "batch_size": 32,
+        "lr": 0.01,
+        "momentum": 0.9,
+        "weight_decay": 0.0,
+        "client_fraction": 1.0
+      },
+      "data": {
+        "dataset": "mnist",
+        "data_dir": "./data",
+        "custom_path": null,
+        "num_classes": null,
+        "mean": null,
+        "std": null,
+        "split": "dirichlet",
+        "shards_per_client": 2,
+        "dirichlet_alpha": 0.5,
+        "dirichlet_alpha_min": 0.1,
+        "dirichlet_alpha_max": 2.0,
+        "size_skew": 0.0,
+        "min_samples_per_client": 32,
+        "train_fraction": 0.2,
+        "test_fraction": 1.0,
+        "test_batch_size": 512
+      },
+      "model": {
+        "architecture": "cnn",
+        "hidden": 128,
+        "conv_channels": [
+          16,
+          32
+        ],
+        "dropout": 0.25
+      },
+      "attacks": {
+        "specs": [
+          {
+            "type": "sybil",
+            "count": 1,
+            "clients": null,
+            "params": {
+              "size": 3,
+              "payload": "label_flip",
+              "payload_params": {
+                "mode": "reverse"
+              },
+              "jitter": 0.1
+            },
+            "start_round": 1,
+            "end_round": null,
+            "fake_non_iid": null
+          }
+        ],
+        "assignment": "random",
+        "attacker_heterogeneity": "any"
+      },
+      "detection": {
+        "enabled": true,
+        "reference": "median",
+        "trim_ratio": 0.2,
+        "features": [
+          "magnitude",
+          "variance",
+          "cosine",
+          "distance"
+        ],
+        "normalization": "robust_absolute",
+        "z_cap": 6.0,
+        "weights": {
+          "magnitude": 0.22,
+          "variance": 0.12,
+          "cosine": 0.16,
+          "distance": 0.32,
+          "sign_agreement": 0.0,
+          "layer_ratio": 0.0,
+          "isolation_forest": 0.18,
+          "kmeans": 0.0
+        },
+        "malicious_threshold": 0.55,
+        "suspicious_threshold": 0.4,
+        "threshold_mode": "adaptive",
+        "adaptive_score_z": 2.0,
+        "malicious_threshold_floor": 0.45,
+        "malicious_threshold_cap": 0.7,
+        "malicious_threshold_reason": "Adaptive score threshold (median + 2.0 robust \u03c3), clipped to [0.45, 0.70]. Chosen instead of a stringent fixed 0.62 so the cut tracks each round's score scale across MNIST / Fashion-MNIST / KMNIST / CIFAR-10, keeps honest Non-IID clients below the malicious line, and still removes coordinated Sybil / high-anomaly attackers. Floor 0.45 avoids flagging everyone in a quiet round; cap 0.70 prevents the rule from becoming lax when scores inflate.",
+        "suspicious_threshold_reason": "Suspicious band sits at 75% of the effective malicious cut (or the configured suspicious_threshold under fixed mode). These clients are logged but not removed by default, so a softer watch-list does not harm FedAvg accuracy.",
+        "memory": 0.0,
+        "projection": {
+          "mode": "auto",
+          "dim": 2048,
+          "auto_threshold": 150,
+          "seed": 12345
+        },
+        "non_iid": {
+          "source": "estimated",
+          "tolerance_factor": 0.45,
+          "tolerance_applies_to": [
+            "distance",
+            "magnitude"
+          ],
+          "benign_label_threshold": 0.2,
+          "max_tolerance": 0.45
+        },
+        "kmeans": {
+          "enabled": true,
+          "n_clusters": 2,
+          "n_init": 20,
+          "use_in_score": false
+        },
+        "isolation_forest": {
+          "enabled": true,
+          "contamination": 0.15,
+          "n_estimators": 300,
+          "max_samples": "auto",
+          "anomaly_span": 0.2
+        },
+        "sybil": {
+          "enabled": true,
+          "similarity_threshold": 0.95,
+          "min_group_size": 2,
+          "mode": "group_evidence",
+          "tightness_weight": 0.6,
+          "boost": 0.8,
+          "saturation_size": 3,
+          "similarity_mode": "adaptive",
+          "adaptive_z": 2.5,
+          "similarity_threshold_reason": "Sybil edge threshold is adaptive (median + 2.5 robust \u03c3 of off-diagonal pairwise cosines). Fixed 0.95 is dataset-/split-dependent and too stringent under Non-IID FL; 2.5\u03c3 keeps honest chance pairs below the cut while linking copy-groups."
+        }
+      },
+      "aggregation": {
+        "method": "fedavg",
+        "trim_ratio": 0.2,
+        "krum_f": 2,
+        "server_lr": 1.0,
+        "weight_by_samples": true,
+        "filter_labels": [
+          "malicious",
+          "sybil"
+        ],
+        "max_filter_fraction": 0.5
+      },
+      "output": {
+        "include_client_detail": true
+      }
+    }
+  },
+  {
+    "type": "seed_started",
+    "seed": 42,
+    "device": "cpu",
+    "repeat": 0
+  },
+  {
+    "type": "setup",
+    "seed": 42,
+    "federation": {
+      "num_clients": 8,
+      "num_rounds": 2,
+      "client_fraction": 1.0,
+      "participants_per_round": 8,
+      "local_epochs": 1,
+      "batch_size": 32,
+      "lr": 0.01
+    },
+    "dataset": {
+      "name": "mnist",
+      "display_name": "MNIST",
+      "description": "Handwritten digit recognition (0\u20139). 60,000 training and 10,000 test greyscale 28\u00d728 images across 10 classes. Low intra-class variation makes it a strong federated baseline where a shallow CNN readily exceeds 97\u201399% accuracy under FedAvg.",
+      "channels": 1,
+      "image_size": 28,
+      "num_classes": 10,
+      "train_samples": 12000,
+      "difficulty": "easy",
+      "accuracy_notes": "Accuracy stays high because digits are visually simple and well-separated. Small drops usually come from early-round poisoning before Sybil/malicious updates separate, or from Dirichlet Non-IID skew slowing convergence\u2014not from task hardness.",
+      "split": "dirichlet",
+      "dirichlet_alpha_min": 0.1,
+      "dirichlet_alpha_max": 2.0,
+      "size_skew": 0.0,
+      "train_fraction": 0.2
+    },
+    "threshold_policy": {
+      "mode": "adaptive",
+      "configured_malicious": 0.55,
+      "configured_suspicious": 0.4,
+      "adaptive_score_z": 2.0,
+      "malicious_floor": 0.45,
+      "malicious_cap": 0.7,
+      "malicious_reason": "Adaptive score threshold (median + 2.0 robust \u03c3), clipped to [0.45, 0.70]. Chosen instead of a stringent fixed 0.62 so the cut tracks each round's score scale across MNIST / Fashion-MNIST / KMNIST / CIFAR-10, keeps honest Non-IID clients below the malicious line, and still removes coordinated Sybil / high-anomaly attackers. Floor 0.45 avoids flagging everyone in a quiet round; cap 0.70 prevents the rule from becoming lax when scores inflate.",
+      "suspicious_reason": "Suspicious band sits at 75% of the effective malicious cut (or the configured suspicious_threshold under fixed mode). These clients are logged but not removed by default, so a softer watch-list does not harm FedAvg accuracy.",
+      "sybil_similarity_mode": "adaptive",
+      "sybil_adaptive_z": 2.5,
+      "sybil_similarity_reason": "Sybil edge threshold is adaptive (median + 2.5 robust \u03c3 of off-diagonal pairwise cosines). Fixed 0.95 is dataset-/split-dependent and too stringent under Non-IID FL; 2.5\u03c3 keeps honest chance pairs below the cut while linking copy-groups."
+    },
+    "clients": [
+      {
+        "client_id": 0,
+        "role": "sybil[label_flip]",
+        "is_malicious": true,
+        "sybil_group": 0,
+        "num_samples": 1500,
+        "true_non_iid_severity": 0.1587,
+        "label_distribution": [
+          0.0433,
+          0.0253,
+          0.1207,
+          0.1987,
+          0.0053,
+          0.2147,
+          0.008,
+          0.1473,
+          0.2013,
+          0.0353
+        ],
+        "active_rounds": [
+          1,
+          2
+        ]
+      },
+      {
+        "client_id": 1,
+        "role": "sybil[label_flip]",
+        "is_malicious": true,
+        "sybil_group": 0,
+        "num_samples": 1500,
+        "true_non_iid_severity": 0.1123,
+        "label_distribution": [
+          0.2333,
+          0.0987,
+          0.2113,
+          0.042,
+          0.0293,
+          0.138,
+          0.08,
+          0.0053,
+          0.0367,
+          0.1253
+        ],
+        "active_rounds": [
+          1,
+          2
+        ]
+      },
+      {
+        "client_id": 2,
+        "role": "benign",
+        "is_malicious": false,
+        "sybil_group": null,
+        "num_samples": 1500,
+        "true_non_iid_severity": 0.3848,
+        "label_distribution": [
+          0.516,
+          0.0,
+          0.138,
+          0.0147,
+          0.044,
+          0.0007,
+          0.006,
+          0.27,
+          0.0067,
+          0.004
+        ],
+        "active_rounds": [
+          1,
+          2
+        ]
+      },
+      {
+        "client_id": 3,
+        "role": "benign",
+        "is_malicious": false,
+        "sybil_group": null,
+        "num_samples": 1500,
+        "true_non_iid_severity": 0.1386,
+        "label_distribution": [
+          0.0,
+          0.1667,
+          0.0887,
+          0.0147,
+          0.2347,
+          0.046,
+          0.152,
+          0.0227,
+          0.088,
+          0.1867
+        ],
+        "active_rounds": [
+          1,
+          2
+        ]
+      },
+      {
+        "client_id": 4,
+        "role": "benign",
+        "is_malicious": false,
+        "sybil_group": null,
+        "num_samples": 1500,
+        "true_non_iid_severity": 0.3899,
+        "label_distribution": [
+          0.0,
+          0.3007,
+          0.0627,
+          0.314,
+          0.0013,
+          0.3007,
+          0.0,
+          0.0207,
+          0.0,
+          0.0
+        ],
+        "active_rounds": [
+          1,
+          2
+        ]
+      },
+      {
+        "client_id": 5,
+        "role": "benign",
+        "is_malicious": false,
+        "sybil_group": null,
+        "num_samples": 1500,
+        "true_non_iid_severity": 0.2381,
+        "label_distribution": [
+          0.0,
+          0.044,
+          0.0,
+          0.038,
+          0.2413,
+          0.0,
+          0.1753,
+          0.3033,
+          0.134,
+          0.064
+        ],
+        "active_rounds": [
+          1,
+          2
+        ]
+      },
+      {
+        "client_id": 6,
+        "role": "sybil[label_flip]",
+        "is_malicious": true,
+        "sybil_group": 0,
+        "num_samples": 1500,
+        "true_non_iid_severity": 0.2123,
+        "label_distribution": [
+          0.0,
+          0.004,
+          0.0713,
+          0.1613,
+          0.1533,
+          0.0,
+          0.1687,
+          0.0387,
+          0.0707,
+          0.332
+        ],
+        "active_rounds": [
+          1,
+          2
+        ]
+      },
+      {
+        "client_id": 7,
+        "role": "benign",
+        "is_malicious": false,
+        "sybil_group": null,
+        "num_samples": 1500,
+        "true_non_iid_severity": 0.2201,
+        "label_distribution": [
+          0.0,
+          0.224,
+          0.1193,
+          0.0293,
+          0.0733,
+          0.0,
+          0.2213,
+          0.0,
+          0.258,
+          0.0747
+        ],
+        "active_rounds": [
+          1,
+          2
+        ]
+      }
+    ],
+    "true_malicious": [
+      0,
+      1,
+      6
+    ],
+    "num_attackers": 3,
+    "num_honest_clients": 5,
+    "sybil_groups": {
+      "0": [
+        0,
+        1,
+        6
+      ]
+    },
+    "global_label_distribution": [
+      0.0991,
+      0.1079,
+      0.1015,
+      0.1016,
+      0.0978,
+      0.0875,
+      0.1014,
+      0.101,
+      0.0994,
+      0.1027
+    ],
+    "non_iid_spread": {
+      "min": 0.1123,
+      "max": 0.3899,
+      "mean": 0.2318,
+      "std": 0.0983
+    },
+    "repeat": 0
+  },
+  {
+    "type": "round",
+    "seed": 42,
+    "round": 1,
+    "participants": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "flagged": [
+      5,
+      7
+    ],
+    "trusted_count": 6,
+    "detection": {
+      "true_positives": 0,
+      "false_positives": 2,
+      "false_negatives": 3,
+      "true_negatives": 3,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "false_positive_rate": 0.4,
+      "accuracy": 0.375
+    },
+    "global": {
+      "accuracy": 0.1726,
+      "loss": 2.31596474609375,
+      "macro_f1": 0.08544644019250246
+    },
+    "backdoor_success_rate": null,
+    "sybil_groups_found": [
+      [
+        0,
+        1,
+        6
+      ],
+      [
+        2,
+        3,
+        5,
+        7
+      ]
+    ],
+    "elapsed": 25.26,
+    "clients": [
+      {
+        "client_id": 0,
+        "classification": "suspicious",
+        "score": 0.5783,
+        "base_score": 0.0756,
+        "non_iid_used": 0.1715,
+        "non_iid": 0.1715,
+        "true_non_iid": 0.1587,
+        "tolerance": 0.0772,
+        "coordination": 0.6284,
+        "is_malicious": true,
+        "attacking_now": true,
+        "role": "sybil[label_flip]",
+        "features": {
+          "magnitude": 2.046715,
+          "variance": 2e-05,
+          "cosine": 0.7024,
+          "distance": 1.469218
+        },
+        "signals": {
+          "magnitude": 0.0505,
+          "variance": 0.0511,
+          "cosine": 0.0,
+          "distance": 0.2004,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.0466,
+          "variance": 0.0511,
+          "cosine": 0.0,
+          "distance": 0.1849,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 1,
+        "classification": "suspicious",
+        "score": 0.5746,
+        "base_score": 0.0718,
+        "non_iid_used": 0.1696,
+        "non_iid": 0.1696,
+        "true_non_iid": 0.1123,
+        "tolerance": 0.0763,
+        "coordination": 0.6284,
+        "is_malicious": true,
+        "attacking_now": true,
+        "role": "sybil[label_flip]",
+        "features": {
+          "magnitude": 2.04774,
+          "variance": 2e-05,
+          "cosine": 0.702884,
+          "distance": 1.469194
+        },
+        "signals": {
+          "magnitude": 0.0385,
+          "variance": 0.0397,
+          "cosine": 0.0,
+          "distance": 0.2004,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.0356,
+          "variance": 0.0397,
+          "cosine": 0.0,
+          "distance": 0.1851,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 2,
+        "classification": "suspicious",
+        "score": 0.6904,
+        "base_score": 0.2811,
+        "non_iid_used": 0.1817,
+        "non_iid": 0.1817,
+        "true_non_iid": 0.3848,
+        "tolerance": 0.0818,
+        "coordination": 0.5117,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.004976,
+          "variance": 1.9e-05,
+          "cosine": 0.328731,
+          "distance": 1.982746
+        },
+        "signals": {
+          "magnitude": 0.5384,
+          "variance": 0.5087,
+          "cosine": 0.1336,
+          "distance": 0.1038,
+          "isolation_forest": 0.3299
+        },
+        "adjusted_signals": {
+          "magnitude": 0.4944,
+          "variance": 0.5087,
+          "cosine": 0.1336,
+          "distance": 0.0953,
+          "isolation_forest": 0.3299
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 3,
+        "classification": "benign",
+        "score": 0.4789,
+        "base_score": 0.0696,
+        "non_iid_used": 0.1274,
+        "non_iid": 0.1274,
+        "true_non_iid": 0.1386,
+        "tolerance": 0.0573,
+        "coordination": 0.5117,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.065947,
+          "variance": 2.1e-05,
+          "cosine": 0.544535,
+          "distance": 1.737087
+        },
+        "signals": {
+          "magnitude": 0.1743,
+          "variance": 0.1737,
+          "cosine": 0.0,
+          "distance": 0.0417,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.1643,
+          "variance": 0.1737,
+          "cosine": 0.0,
+          "distance": 0.0393,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 4,
+        "classification": "benign",
+        "score": 0.0625,
+        "base_score": 0.0625,
+        "non_iid_used": 0.1915,
+        "non_iid": 0.1915,
+        "true_non_iid": 0.3899,
+        "tolerance": 0.0862,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.052702,
+          "variance": 2e-05,
+          "cosine": 0.336144,
+          "distance": 2.011927
+        },
+        "signals": {
+          "magnitude": 0.0195,
+          "variance": 0.0216,
+          "cosine": 0.1288,
+          "distance": 0.1211,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.0178,
+          "variance": 0.0216,
+          "cosine": 0.1288,
+          "distance": 0.1106,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 5,
+        "classification": "sybil",
+        "score": 0.7728,
+        "base_score": 0.3635,
+        "non_iid_used": 0.1537,
+        "non_iid": 0.1537,
+        "true_non_iid": 0.2381,
+        "tolerance": 0.0692,
+        "coordination": 0.5117,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.174714,
+          "variance": 2.3e-05,
+          "cosine": 0.508422,
+          "distance": 1.877997
+        },
+        "signals": {
+          "magnitude": 1.0,
+          "variance": 1.0,
+          "cosine": 0.0154,
+          "distance": 0.0417,
+          "isolation_forest": 0.1322
+        },
+        "adjusted_signals": {
+          "magnitude": 0.9308,
+          "variance": 1.0,
+          "cosine": 0.0154,
+          "distance": 0.0388,
+          "isolation_forest": 0.1322
+        },
+        "kmeans_cluster": 1
+      },
+      {
+        "client_id": 6,
+        "classification": "suspicious",
+        "score": 0.5686,
+        "base_score": 0.0658,
+        "non_iid_used": 0.1643,
+        "non_iid": 0.1643,
+        "true_non_iid": 0.2123,
+        "tolerance": 0.074,
+        "coordination": 0.6284,
+        "is_malicious": true,
+        "attacking_now": true,
+        "role": "sybil[label_flip]",
+        "features": {
+          "magnitude": 2.049367,
+          "variance": 2e-05,
+          "cosine": 0.703245,
+          "distance": 1.469863
+        },
+        "signals": {
+          "magnitude": 0.0195,
+          "variance": 0.0216,
+          "cosine": 0.0,
+          "distance": 0.2,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.018,
+          "variance": 0.0216,
+          "cosine": 0.0,
+          "distance": 0.1852,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 7,
+        "classification": "sybil",
+        "score": 0.8122,
+        "base_score": 0.4029,
+        "non_iid_used": 0.1806,
+        "non_iid": 0.1806,
+        "true_non_iid": 0.2201,
+        "tolerance": 0.0813,
+        "coordination": 0.5117,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.221274,
+          "variance": 2.4e-05,
+          "cosine": 0.519093,
+          "distance": 1.900891
+        },
+        "signals": {
+          "magnitude": 1.0,
+          "variance": 1.0,
+          "cosine": 0.0084,
+          "distance": 0.0553,
+          "isolation_forest": 0.3508
+        },
+        "adjusted_signals": {
+          "magnitude": 0.9187,
+          "variance": 1.0,
+          "cosine": 0.0084,
+          "distance": 0.0508,
+          "isolation_forest": 0.3508
+        },
+        "kmeans_cluster": 1
+      }
+    ],
+    "confusion": [
+      [
+        0,
+        70,
+        4,
+        0,
+        147,
+        0,
+        7,
+        0,
+        0,
+        752
+      ],
+      [
+        0,
+        1132,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        491,
+        165,
+        0,
+        12,
+        0,
+        102,
+        217,
+        0,
+        45
+      ],
+      [
+        0,
+        291,
+        43,
+        0,
+        29,
+        0,
+        644,
+        1,
+        0,
+        2
+      ],
+      [
+        0,
+        336,
+        200,
+        0,
+        405,
+        0,
+        0,
+        0,
+        0,
+        41
+      ],
+      [
+        0,
+        209,
+        3,
+        0,
+        580,
+        0,
+        89,
+        0,
+        0,
+        11
+      ],
+      [
+        0,
+        455,
+        90,
+        0,
+        184,
+        0,
+        1,
+        1,
+        0,
+        227
+      ],
+      [
+        0,
+        181,
+        800,
+        0,
+        39,
+        0,
+        1,
+        0,
+        0,
+        7
+      ],
+      [
+        0,
+        881,
+        32,
+        0,
+        31,
+        0,
+        12,
+        0,
+        0,
+        18
+      ],
+      [
+        0,
+        378,
+        336,
+        0,
+        267,
+        0,
+        5,
+        0,
+        0,
+        23
+      ]
+    ],
+    "feature_matrix": {
+      "client_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "columns": [
+        "cosine",
+        "distance",
+        "magnitude",
+        "variance"
+      ],
+      "rows": [
+        [
+          0.7024,
+          1.469218,
+          2.046715,
+          2e-05
+        ],
+        [
+          0.702884,
+          1.469194,
+          2.04774,
+          2e-05
+        ],
+        [
+          0.328731,
+          1.982746,
+          2.004976,
+          1.9e-05
+        ],
+        [
+          0.544535,
+          1.737087,
+          2.065947,
+          2.1e-05
+        ],
+        [
+          0.336144,
+          2.011927,
+          2.052702,
+          2e-05
+        ],
+        [
+          0.508422,
+          1.877997,
+          2.174714,
+          2.3e-05
+        ],
+        [
+          0.703245,
+          1.469863,
+          2.049367,
+          2e-05
+        ],
+        [
+          0.519093,
+          1.900891,
+          2.221274,
+          2.4e-05
+        ]
+      ]
+    },
+    "signal_matrix": {
+      "client_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "columns": [
+        "cosine",
+        "distance",
+        "isolation_forest",
+        "magnitude",
+        "variance"
+      ],
+      "rows": [
+        [
+          0.0,
+          0.2004,
+          0.0,
+          0.0505,
+          0.0511
+        ],
+        [
+          0.0,
+          0.2004,
+          0.0,
+          0.0385,
+          0.0397
+        ],
+        [
+          0.1336,
+          0.1038,
+          0.3299,
+          0.5384,
+          0.5087
+        ],
+        [
+          0.0,
+          0.0417,
+          0.0,
+          0.1743,
+          0.1737
+        ],
+        [
+          0.1288,
+          0.1211,
+          0.0,
+          0.0195,
+          0.0216
+        ],
+        [
+          0.0154,
+          0.0417,
+          0.1322,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.2,
+          0.0,
+          0.0195,
+          0.0216
+        ],
+        [
+          0.0084,
+          0.0553,
+          0.3508,
+          1.0,
+          1.0
+        ]
+      ]
+    },
+    "similarity": [
+      [
+        1.0,
+        0.9972,
+        0.0709,
+        0.1356,
+        0.106,
+        0.1423,
+        0.9971,
+        0.1445
+      ],
+      [
+        0.9972,
+        1.0,
+        0.0705,
+        0.1357,
+        0.1063,
+        0.1423,
+        0.9972,
+        0.1452
+      ],
+      [
+        0.0709,
+        0.0705,
+        1.0,
+        0.2328,
+        0.1237,
+        0.3115,
+        0.0715,
+        0.1554
+      ],
+      [
+        0.1356,
+        0.1357,
+        0.2328,
+        1.0,
+        0.2795,
+        0.5423,
+        0.1359,
+        0.647
+      ],
+      [
+        0.106,
+        0.1063,
+        0.1237,
+        0.2795,
+        1.0,
+        0.15,
+        0.1067,
+        0.2564
+      ],
+      [
+        0.1423,
+        0.1423,
+        0.3115,
+        0.5423,
+        0.15,
+        1.0,
+        0.1431,
+        0.4156
+      ],
+      [
+        0.9971,
+        0.9972,
+        0.0715,
+        0.1359,
+        0.1067,
+        0.1431,
+        1.0,
+        0.145
+      ],
+      [
+        0.1445,
+        0.1452,
+        0.1554,
+        0.647,
+        0.2564,
+        0.4156,
+        0.145,
+        1.0
+      ]
+    ],
+    "non_iid_source": "estimated",
+    "thresholds": {
+      "mode": "adaptive",
+      "malicious": 0.7,
+      "suspicious": 0.509090909090909,
+      "configured_malicious": 0.55,
+      "configured_suspicious": 0.4,
+      "non_iid_benign": 0.2,
+      "sybil_similarity": 0.28763020464379724,
+      "sybil_similarity_mode": "adaptive",
+      "malicious_reason": "Adaptive score threshold (median + 2.0 robust \u03c3), clipped to [0.45, 0.70]. Chosen instead of a stringent fixed 0.62 so the cut tracks each round's score scale across MNIST / Fashion-MNIST / KMNIST / CIFAR-10, keeps honest Non-IID clients below the malicious line, and still removes coordinated Sybil / high-anomaly attackers. Floor 0.45 avoids flagging everyone in a quiet round; cap 0.70 prevents the rule from becoming lax when scores inflate. [this round: median=0.576, MAD_scale=0.157, raw_cut=0.890, effective_malicious=0.700, effective_suspicious=0.509]",
+      "suspicious_reason": "Suspicious band sits at 75% of the effective malicious cut (or the configured suspicious_threshold under fixed mode). These clients are logged but not removed by default, so a softer watch-list does not harm FedAvg accuracy.",
+      "sybil_similarity_reason": "Sybil edge threshold is adaptive (median + 2.5 robust \u03c3 of off-diagonal pairwise cosines). Fixed 0.95 is dataset-/split-dependent and too stringent under Non-IID FL; 2.5\u03c3 keeps honest chance pairs below the cut while linking copy-groups."
+    },
+    "repeat": 0
+  },
+  {
+    "type": "round",
+    "seed": 42,
+    "round": 2,
+    "participants": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "flagged": [],
+    "trusted_count": 8,
+    "detection": {
+      "true_positives": 0,
+      "false_positives": 0,
+      "false_negatives": 3,
+      "true_negatives": 5,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "false_positive_rate": 0.0,
+      "accuracy": 0.625
+    },
+    "global": {
+      "accuracy": 0.4414,
+      "loss": 1.4194210662841797,
+      "macro_f1": 0.33752505542338906
+    },
+    "backdoor_success_rate": null,
+    "sybil_groups_found": [
+      [
+        0,
+        1,
+        6
+      ],
+      [
+        3,
+        5,
+        7
+      ]
+    ],
+    "elapsed": 48.39,
+    "clients": [
+      {
+        "client_id": 0,
+        "classification": "suspicious",
+        "score": 0.5882,
+        "base_score": 0.082,
+        "non_iid_used": 0.1506,
+        "non_iid": 0.1506,
+        "true_non_iid": 0.1587,
+        "tolerance": 0.0678,
+        "coordination": 0.6327,
+        "is_malicious": true,
+        "attacking_now": true,
+        "role": "sybil[label_flip]",
+        "features": {
+          "magnitude": 2.077342,
+          "variance": 2.1e-05,
+          "cosine": 0.549453,
+          "distance": 1.739532
+        },
+        "signals": {
+          "magnitude": 0.1129,
+          "variance": 0.1126,
+          "cosine": 0.0,
+          "distance": 0.1519,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.1053,
+          "variance": 0.1126,
+          "cosine": 0.0,
+          "distance": 0.1416,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 1
+      },
+      {
+        "client_id": 1,
+        "classification": "suspicious",
+        "score": 0.5879,
+        "base_score": 0.0818,
+        "non_iid_used": 0.153,
+        "non_iid": 0.153,
+        "true_non_iid": 0.1123,
+        "tolerance": 0.0688,
+        "coordination": 0.6327,
+        "is_malicious": true,
+        "attacking_now": true,
+        "role": "sybil[label_flip]",
+        "features": {
+          "magnitude": 2.077746,
+          "variance": 2.1e-05,
+          "cosine": 0.549468,
+          "distance": 1.739832
+        },
+        "signals": {
+          "magnitude": 0.1126,
+          "variance": 0.1123,
+          "cosine": 0.0,
+          "distance": 0.1518,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.1049,
+          "variance": 0.1123,
+          "cosine": 0.0,
+          "distance": 0.1413,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 1
+      },
+      {
+        "client_id": 2,
+        "classification": "benign",
+        "score": 0.2423,
+        "base_score": 0.2423,
+        "non_iid_used": 0.1727,
+        "non_iid": 0.1727,
+        "true_non_iid": 0.3848,
+        "tolerance": 0.0777,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.42586,
+          "variance": 2.8e-05,
+          "cosine": 0.32168,
+          "distance": 2.345908
+        },
+        "signals": {
+          "magnitude": 0.1569,
+          "variance": 0.158,
+          "cosine": 0.3486,
+          "distance": 0.168,
+          "isolation_forest": 0.4784
+        },
+        "adjusted_signals": {
+          "magnitude": 0.1447,
+          "variance": 0.158,
+          "cosine": 0.3486,
+          "distance": 0.1549,
+          "isolation_forest": 0.4784
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 3,
+        "classification": "suspicious",
+        "score": 0.5471,
+        "base_score": 0.0443,
+        "non_iid_used": 0.1526,
+        "non_iid": 0.1526,
+        "true_non_iid": 0.1386,
+        "tolerance": 0.0687,
+        "coordination": 0.6286,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.367689,
+          "variance": 2.7e-05,
+          "cosine": 0.489108,
+          "distance": 2.067534
+        },
+        "signals": {
+          "magnitude": 0.1118,
+          "variance": 0.1126,
+          "cosine": 0.0097,
+          "distance": 0.0211,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.1041,
+          "variance": 0.1126,
+          "cosine": 0.0097,
+          "distance": 0.0197,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 4,
+        "classification": "non_iid_benign",
+        "score": 0.129,
+        "base_score": 0.129,
+        "non_iid_used": 0.2193,
+        "non_iid": 0.2193,
+        "true_non_iid": 0.3899,
+        "tolerance": 0.0987,
+        "coordination": 0.0,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.117379,
+          "variance": 2.2e-05,
+          "cosine": 0.372211,
+          "distance": 2.020462
+        },
+        "signals": {
+          "magnitude": 0.0819,
+          "variance": 0.0829,
+          "cosine": 0.2463,
+          "distance": 0.0037,
+          "isolation_forest": 0.3462
+        },
+        "adjusted_signals": {
+          "magnitude": 0.0739,
+          "variance": 0.0829,
+          "cosine": 0.2463,
+          "distance": 0.0033,
+          "isolation_forest": 0.3462
+        },
+        "kmeans_cluster": 1
+      },
+      {
+        "client_id": 5,
+        "classification": "suspicious",
+        "score": 0.6433,
+        "base_score": 0.1405,
+        "non_iid_used": 0.1774,
+        "non_iid": 0.1774,
+        "true_non_iid": 0.2381,
+        "tolerance": 0.0798,
+        "coordination": 0.6286,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.498701,
+          "variance": 3e-05,
+          "cosine": 0.498447,
+          "distance": 2.166207
+        },
+        "signals": {
+          "magnitude": 0.2132,
+          "variance": 0.2261,
+          "cosine": 0.0,
+          "distance": 0.0732,
+          "isolation_forest": 0.2703
+        },
+        "adjusted_signals": {
+          "magnitude": 0.1962,
+          "variance": 0.2261,
+          "cosine": 0.0,
+          "distance": 0.0673,
+          "isolation_forest": 0.2703
+        },
+        "kmeans_cluster": 0
+      },
+      {
+        "client_id": 6,
+        "classification": "suspicious",
+        "score": 0.5878,
+        "base_score": 0.0816,
+        "non_iid_used": 0.1527,
+        "non_iid": 0.1527,
+        "true_non_iid": 0.2123,
+        "tolerance": 0.0687,
+        "coordination": 0.6327,
+        "is_malicious": true,
+        "attacking_now": true,
+        "role": "sybil[label_flip]",
+        "features": {
+          "magnitude": 2.07827,
+          "variance": 2.1e-05,
+          "cosine": 0.549613,
+          "distance": 1.740031
+        },
+        "signals": {
+          "magnitude": 0.1122,
+          "variance": 0.1119,
+          "cosine": 0.0,
+          "distance": 0.1516,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.1045,
+          "variance": 0.1119,
+          "cosine": 0.0,
+          "distance": 0.1412,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 1
+      },
+      {
+        "client_id": 7,
+        "classification": "suspicious",
+        "score": 0.5322,
+        "base_score": 0.0294,
+        "non_iid_used": 0.1475,
+        "non_iid": 0.1475,
+        "true_non_iid": 0.2201,
+        "tolerance": 0.0664,
+        "coordination": 0.6286,
+        "is_malicious": false,
+        "attacking_now": false,
+        "role": "benign",
+        "features": {
+          "magnitude": 2.329077,
+          "variance": 2.6e-05,
+          "cosine": 0.489381,
+          "distance": 2.034512
+        },
+        "signals": {
+          "magnitude": 0.0819,
+          "variance": 0.0829,
+          "cosine": 0.0092,
+          "distance": 0.0037,
+          "isolation_forest": 0.0
+        },
+        "adjusted_signals": {
+          "magnitude": 0.0765,
+          "variance": 0.0829,
+          "cosine": 0.0092,
+          "distance": 0.0035,
+          "isolation_forest": 0.0
+        },
+        "kmeans_cluster": 0
+      }
+    ],
+    "confusion": [
+      [
+        17,
+        3,
+        1,
+        3,
+        41,
+        2,
+        554,
+        5,
+        0,
+        354
+      ],
+      [
+        0,
+        1122,
+        0,
+        0,
+        1,
+        0,
+        7,
+        5,
+        0,
+        0
+      ],
+      [
+        0,
+        50,
+        182,
+        0,
+        11,
+        0,
+        201,
+        586,
+        0,
+        2
+      ],
+      [
+        0,
+        15,
+        4,
+        6,
+        13,
+        0,
+        855,
+        95,
+        21,
+        1
+      ],
+      [
+        0,
+        34,
+        1,
+        0,
+        864,
+        0,
+        24,
+        52,
+        0,
+        7
+      ],
+      [
+        0,
+        26,
+        0,
+        1,
+        594,
+        2,
+        255,
+        2,
+        9,
+        3
+      ],
+      [
+        0,
+        34,
+        4,
+        0,
+        82,
+        0,
+        827,
+        10,
+        0,
+        1
+      ],
+      [
+        0,
+        11,
+        0,
+        0,
+        41,
+        0,
+        1,
+        888,
+        0,
+        87
+      ],
+      [
+        0,
+        405,
+        0,
+        0,
+        71,
+        13,
+        150,
+        133,
+        200,
+        2
+      ],
+      [
+        0,
+        27,
+        0,
+        0,
+        334,
+        0,
+        13,
+        322,
+        7,
+        306
+      ]
+    ],
+    "feature_matrix": {
+      "client_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "columns": [
+        "cosine",
+        "distance",
+        "magnitude",
+        "variance"
+      ],
+      "rows": [
+        [
+          0.549453,
+          1.739532,
+          2.077342,
+          2.1e-05
+        ],
+        [
+          0.549468,
+          1.739832,
+          2.077746,
+          2.1e-05
+        ],
+        [
+          0.32168,
+          2.345908,
+          2.42586,
+          2.8e-05
+        ],
+        [
+          0.489108,
+          2.067534,
+          2.367689,
+          2.7e-05
+        ],
+        [
+          0.372211,
+          2.020462,
+          2.117379,
+          2.2e-05
+        ],
+        [
+          0.498447,
+          2.166207,
+          2.498701,
+          3e-05
+        ],
+        [
+          0.549613,
+          1.740031,
+          2.07827,
+          2.1e-05
+        ],
+        [
+          0.489381,
+          2.034512,
+          2.329077,
+          2.6e-05
+        ]
+      ]
+    },
+    "signal_matrix": {
+      "client_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "columns": [
+        "cosine",
+        "distance",
+        "isolation_forest",
+        "magnitude",
+        "variance"
+      ],
+      "rows": [
+        [
+          0.0,
+          0.1519,
+          0.0,
+          0.1129,
+          0.1126
+        ],
+        [
+          0.0,
+          0.1518,
+          0.0,
+          0.1126,
+          0.1123
+        ],
+        [
+          0.3486,
+          0.168,
+          0.4784,
+          0.1569,
+          0.158
+        ],
+        [
+          0.0097,
+          0.0211,
+          0.0,
+          0.1118,
+          0.1126
+        ],
+        [
+          0.2463,
+          0.0037,
+          0.3462,
+          0.0819,
+          0.0829
+        ],
+        [
+          0.0,
+          0.0732,
+          0.2703,
+          0.2132,
+          0.2261
+        ],
+        [
+          0.0,
+          0.1516,
+          0.0,
+          0.1122,
+          0.1119
+        ],
+        [
+          0.0092,
+          0.0037,
+          0.0,
+          0.0819,
+          0.0829
+        ]
+      ]
+    },
+    "similarity": [
+      [
+        1.0,
+        0.9972,
+        -0.0979,
+        -0.0847,
+        0.0267,
+        -0.0302,
+        0.9972,
+        -0.0534
+      ],
+      [
+        0.9972,
+        1.0,
+        -0.098,
+        -0.0845,
+        0.027,
+        -0.0304,
+        0.9971,
+        -0.0532
+      ],
+      [
+        -0.0979,
+        -0.098,
+        1.0,
+        0.2215,
+        0.1763,
+        0.3101,
+        -0.0975,
+        0.1509
+      ],
+      [
+        -0.0847,
+        -0.0845,
+        0.2215,
+        1.0,
+        0.2832,
+        0.5937,
+        -0.0845,
+        0.6985
+      ],
+      [
+        0.0267,
+        0.027,
+        0.1763,
+        0.2832,
+        1.0,
+        0.145,
+        0.0266,
+        0.2071
+      ],
+      [
+        -0.0302,
+        -0.0304,
+        0.3101,
+        0.5937,
+        0.145,
+        1.0,
+        -0.0307,
+        0.5361
+      ],
+      [
+        0.9972,
+        0.9971,
+        -0.0975,
+        -0.0845,
+        0.0266,
+        -0.0307,
+        1.0,
+        -0.0537
+      ],
+      [
+        -0.0534,
+        -0.0532,
+        0.1509,
+        0.6985,
+        0.2071,
+        0.5361,
+        -0.0537,
+        1.0
+      ]
+    ],
+    "non_iid_source": "estimated",
+    "thresholds": {
+      "mode": "adaptive",
+      "malicious": 0.6504287886290308,
+      "suspicious": 0.4730391190029315,
+      "configured_malicious": 0.55,
+      "configured_suspicious": 0.4,
+      "non_iid_benign": 0.2,
+      "sybil_similarity": 0.4873041145800101,
+      "sybil_similarity_mode": "adaptive",
+      "malicious_reason": "Adaptive score threshold (median + 2.0 robust \u03c3), clipped to [0.45, 0.70]. Chosen instead of a stringent fixed 0.62 so the cut tracks each round's score scale across MNIST / Fashion-MNIST / KMNIST / CIFAR-10, keeps honest Non-IID clients below the malicious line, and still removes coordinated Sybil / high-anomaly attackers. Floor 0.45 avoids flagging everyone in a quiet round; cap 0.70 prevents the rule from becoming lax when scores inflate. [this round: median=0.567, MAD_scale=0.041, raw_cut=0.650, effective_malicious=0.650, effective_suspicious=0.473]",
+      "suspicious_reason": "Suspicious band sits at 75% of the effective malicious cut (or the configured suspicious_threshold under fixed mode). These clients are logged but not removed by default, so a softer watch-list does not harm FedAvg accuracy.",
+      "sybil_similarity_reason": "Sybil edge threshold is adaptive (median + 2.5 robust \u03c3 of off-diagonal pairwise cosines). Fixed 0.95 is dataset-/split-dependent and too stringent under Non-IID FL; 2.5\u03c3 keeps honest chance pairs below the cut while linking copy-groups."
+    },
+    "repeat": 0
+  },
+  {
+    "type": "seed_completed",
+    "seed": 42,
+    "summary": {
+      "seed": 42,
+      "final_accuracy": 0.4414,
+      "final_loss": 1.4194210662841797,
+      "final_macro_f1": 0.33752505542338906,
+      "best_accuracy": 0.4414,
+      "mean_detection_precision": 0.0,
+      "mean_detection_recall": 0.0,
+      "mean_detection_f1": 0.0,
+      "pooled_precision": 0.0,
+      "pooled_recall": 0.0,
+      "pooled_f1": 0.0,
+      "mean_false_positive_rate": 0.2,
+      "total_false_positives": 2,
+      "total_false_negatives": 6,
+      "non_iid_clients_removed": 2,
+      "final_backdoor_success_rate": null,
+      "duration_seconds": 56.58
+    },
+    "confusion": [
+      [
+        17,
+        3,
+        1,
+        3,
+        41,
+        2,
+        554,
+        5,
+        0,
+        354
+      ],
+      [
+        0,
+        1122,
+        0,
+        0,
+        1,
+        0,
+        7,
+        5,
+        0,
+        0
+      ],
+      [
+        0,
+        50,
+        182,
+        0,
+        11,
+        0,
+        201,
+        586,
+        0,
+        2
+      ],
+      [
+        0,
+        15,
+        4,
+        6,
+        13,
+        0,
+        855,
+        95,
+        21,
+        1
+      ],
+      [
+        0,
+        34,
+        1,
+        0,
+        864,
+        0,
+        24,
+        52,
+        0,
+        7
+      ],
+      [
+        0,
+        26,
+        0,
+        1,
+        594,
+        2,
+        255,
+        2,
+        9,
+        3
+      ],
+      [
+        0,
+        34,
+        4,
+        0,
+        82,
+        0,
+        827,
+        10,
+        0,
+        1
+      ],
+      [
+        0,
+        11,
+        0,
+        0,
+        41,
+        0,
+        1,
+        888,
+        0,
+        87
+      ],
+      [
+        0,
+        405,
+        0,
+        0,
+        71,
+        13,
+        150,
+        133,
+        200,
+        2
+      ],
+      [
+        0,
+        27,
+        0,
+        0,
+        334,
+        0,
+        13,
+        322,
+        7,
+        306
+      ]
+    ],
+    "repeat": 0
+  },
+  {
+    "type": "run_completed",
+    "seeds": [
+      42
+    ],
+    "per_seed": [
+      {
+        "seed": 42,
+        "final_accuracy": 0.4414,
+        "final_loss": 1.4194210662841797,
+        "final_macro_f1": 0.33752505542338906,
+        "best_accuracy": 0.4414,
+        "mean_detection_precision": 0.0,
+        "mean_detection_recall": 0.0,
+        "mean_detection_f1": 0.0,
+        "pooled_precision": 0.0,
+        "pooled_recall": 0.0,
+        "pooled_f1": 0.0,
+        "mean_false_positive_rate": 0.2,
+        "total_false_positives": 2,
+        "total_false_negatives": 6,
+        "non_iid_clients_removed": 2,
+        "final_backdoor_success_rate": null,
+        "duration_seconds": 56.58
+      }
+    ],
+    "aggregate": {
+      "seed": {
+        "mean": 42.0,
+        "std": 0.0,
+        "min": 42.0,
+        "max": 42.0,
+        "values": [
+          42.0
+        ]
+      },
+      "final_accuracy": {
+        "mean": 0.4414,
+        "std": 0.0,
+        "min": 0.4414,
+        "max": 0.4414,
+        "values": [
+          0.4414
+        ]
+      },
+      "final_loss": {
+        "mean": 1.4194210662841797,
+        "std": 0.0,
+        "min": 1.4194210662841797,
+        "max": 1.4194210662841797,
+        "values": [
+          1.4194210662841797
+        ]
+      },
+      "final_macro_f1": {
+        "mean": 0.33752505542338906,
+        "std": 0.0,
+        "min": 0.33752505542338906,
+        "max": 0.33752505542338906,
+        "values": [
+          0.33752505542338906
+        ]
+      },
+      "best_accuracy": {
+        "mean": 0.4414,
+        "std": 0.0,
+        "min": 0.4414,
+        "max": 0.4414,
+        "values": [
+          0.4414
+        ]
+      },
+      "mean_detection_precision": {
+        "mean": 0.0,
+        "std": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "values": [
+          0.0
+        ]
+      },
+      "mean_detection_recall": {
+        "mean": 0.0,
+        "std": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "values": [
+          0.0
+        ]
+      },
+      "mean_detection_f1": {
+        "mean": 0.0,
+        "std": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "values": [
+          0.0
+        ]
+      },
+      "pooled_precision": {
+        "mean": 0.0,
+        "std": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "values": [
+          0.0
+        ]
+      },
+      "pooled_recall": {
+        "mean": 0.0,
+        "std": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "values": [
+          0.0
+        ]
+      },
+      "pooled_f1": {
+        "mean": 0.0,
+        "std": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "values": [
+          0.0
+        ]
+      },
+      "mean_false_positive_rate": {
+        "mean": 0.2,
+        "std": 0.0,
+        "min": 0.2,
+        "max": 0.2,
+        "values": [
+          0.2
+        ]
+      },
+      "total_false_positives": {
+        "mean": 2.0,
+        "std": 0.0,
+        "min": 2.0,
+        "max": 2.0,
+        "values": [
+          2.0
+        ]
+      },
+      "total_false_negatives": {
+        "mean": 6.0,
+        "std": 0.0,
+        "min": 6.0,
+        "max": 6.0,
+        "values": [
+          6.0
+        ]
+      },
+      "non_iid_clients_removed": {
+        "mean": 2.0,
+        "std": 0.0,
+        "min": 2.0,
+        "max": 2.0,
+        "values": [
+          2.0
+        ]
+      },
+      "duration_seconds": {
+        "mean": 56.58,
+        "std": 0.0,
+        "min": 56.58,
+        "max": 56.58,
+        "values": [
+          56.58
+        ]
+      }
+    }
+  }
+]

@@ -1,0 +1,272 @@
+{
+  "dataset": {
+    "name": "kmnist",
+    "display_name": "Kuzushiji-MNIST (KMNIST)",
+    "description": "Cursive Japanese character recognition with MNIST-compatible 28\u00d728 greyscale images, 10 classes, 60k train / 10k test. Within-class stroke variation is much larger than Arabic digits.",
+    "channels": 1,
+    "image_size": 28,
+    "num_classes": 10,
+    "train_samples": 59989,
+    "difficulty": "medium",
+    "accuracy_notes": "Accuracy drops relative to MNIST because Kuzushiji glyphs have high within-class stroke diversity. The same shallow CNN and single local epoch therefore underfit more easily, especially under Dirichlet label skew where some clients never see certain characters.",
+    "split": "dirichlet",
+    "dirichlet_alpha_min": 0.02,
+    "dirichlet_alpha_max": 5.0,
+    "size_skew": 0.5,
+    "train_fraction": 1.0
+  },
+  "federation": {
+    "num_clients": 20,
+    "num_rounds": 20,
+    "client_fraction": 1.0,
+    "participants_per_round": 20,
+    "local_epochs": 1,
+    "batch_size": 32,
+    "lr": 0.01
+  },
+  "threshold_policy": {
+    "mode": "adaptive",
+    "configured_malicious": 0.55,
+    "configured_suspicious": 0.4,
+    "adaptive_score_z": 2.0,
+    "malicious_floor": 0.45,
+    "malicious_cap": 0.7,
+    "malicious_reason": "Adaptive score threshold (median + 2.0 robust \u03c3), clipped to [0.45, 0.70]. Chosen instead of a stringent fixed 0.62 so the cut tracks each round's score scale across MNIST / Fashion-MNIST / KMNIST / CIFAR-10, keeps honest Non-IID clients below the malicious line, and still removes coordinated Sybil / high-anomaly attackers. Floor 0.45 avoids flagging everyone in a quiet round; cap 0.70 prevents the rule from becoming lax when scores inflate.",
+    "suspicious_reason": "Suspicious band sits at 75% of the effective malicious cut (or the configured suspicious_threshold under fixed mode). These clients are logged but not removed by default, so a softer watch-list does not harm FedAvg accuracy.",
+    "sybil_similarity_mode": "adaptive",
+    "sybil_adaptive_z": 3.0,
+    "sybil_similarity_reason": "Sybil edge threshold is adaptive (median + 3.0 robust \u03c3 of off-diagonal pairwise cosines). A fixed 0.95 is split-dependent and overly stringent under strong Non-IID (honest updates rarely reach 0.95) while under-selective under IID. Adaptive 3\u03c3 tracks the round's baseline so copy-groups still link without treating ordinary honest pairs as a Sybil clique."
+  },
+  "effective_thresholds_last_round": {
+    "mode": "adaptive",
+    "malicious": 0.7,
+    "suspicious": 0.509090909090909,
+    "configured_malicious": 0.55,
+    "configured_suspicious": 0.4,
+    "non_iid_benign": 0.2,
+    "sybil_similarity": 0.1975791652676299,
+    "sybil_similarity_mode": "adaptive",
+    "malicious_reason": "Adaptive score threshold (median + 2.0 robust \u03c3), clipped to [0.45, 0.70]. Chosen instead of a stringent fixed 0.62 so the cut tracks each round's score scale across MNIST / Fashion-MNIST / KMNIST / CIFAR-10, keeps honest Non-IID clients below the malicious line, and still removes coordinated Sybil / high-anomaly attackers. Floor 0.45 avoids flagging everyone in a quiet round; cap 0.70 prevents the rule from becoming lax when scores inflate. [this round: median=0.343, MAD_scale=0.397, raw_cut=1.137, effective_malicious=0.700, effective_suspicious=0.509]",
+    "suspicious_reason": "Suspicious band sits at 75% of the effective malicious cut (or the configured suspicious_threshold under fixed mode). These clients are logged but not removed by default, so a softer watch-list does not harm FedAvg accuracy.",
+    "sybil_similarity_reason": "Sybil edge threshold is adaptive (median + 3.0 robust \u03c3 of off-diagonal pairwise cosines). A fixed 0.95 is split-dependent and overly stringent under strong Non-IID (honest updates rarely reach 0.95) while under-selective under IID. Adaptive 3\u03c3 tracks the round's baseline so copy-groups still link without treating ordinary honest pairs as a Sybil clique."
+  },
+  "true_malicious": [
+    2,
+    3,
+    8,
+    10
+  ],
+  "num_attackers": 4,
+  "num_honest_clients": 16,
+  "sybil_groups": {
+    "0": [
+      2,
+      3,
+      8,
+      10
+    ]
+  },
+  "non_iid_spread": {
+    "min": 0.0334,
+    "max": 0.7501,
+    "mean": 0.2894,
+    "std": 0.2087
+  },
+  "seed_summary": {
+    "seed": 42,
+    "final_accuracy": 0.9161,
+    "final_loss": 0.28899914093017576,
+    "final_macro_f1": 0.915927933386724,
+    "best_accuracy": 0.9161,
+    "mean_detection_precision": 0.9185714285714287,
+    "mean_detection_recall": 1.0,
+    "mean_detection_f1": 0.9530303030303031,
+    "pooled_precision": 0.898876404494382,
+    "pooled_recall": 1.0,
+    "pooled_f1": 0.9467455621301775,
+    "mean_false_positive_rate": 0.028125,
+    "total_false_positives": 9,
+    "total_false_negatives": 0,
+    "non_iid_clients_removed": 9,
+    "final_backdoor_success_rate": null,
+    "duration_seconds": 1003.5
+  },
+  "aggregate": {
+    "seed": {
+      "mean": 43.0,
+      "std": 1.0,
+      "min": 42.0,
+      "max": 44.0,
+      "values": [
+        42.0,
+        43.0,
+        44.0
+      ]
+    },
+    "final_accuracy": {
+      "mean": 0.8744333333333333,
+      "std": 0.06695553250727929,
+      "min": 0.7972,
+      "max": 0.9161,
+      "values": [
+        0.9161,
+        0.91,
+        0.7972
+      ]
+    },
+    "final_loss": {
+      "mean": 0.42917247746785475,
+      "std": 0.22301749583535396,
+      "min": 0.28899914093017576,
+      "max": 0.6863430313110351,
+      "values": [
+        0.28899914093017576,
+        0.31217526016235353,
+        0.6863430313110351
+      ]
+    },
+    "final_macro_f1": {
+      "mean": 0.8686752419140156,
+      "std": 0.07656283337180259,
+      "min": 0.7803398951394968,
+      "max": 0.915927933386724,
+      "values": [
+        0.915927933386724,
+        0.9097578972158258,
+        0.7803398951394968
+      ]
+    },
+    "best_accuracy": {
+      "mean": 0.8744333333333333,
+      "std": 0.06695553250727929,
+      "min": 0.7972,
+      "max": 0.9161,
+      "values": [
+        0.9161,
+        0.91,
+        0.7972
+      ]
+    },
+    "mean_detection_precision": {
+      "mean": 0.7819047619047619,
+      "std": 0.2720906711619003,
+      "min": 0.4685714285714286,
+      "max": 0.9585714285714285,
+      "values": [
+        0.9185714285714287,
+        0.9585714285714285,
+        0.4685714285714286
+      ]
+    },
+    "mean_detection_recall": {
+      "mean": 0.8833333333333333,
+      "std": 0.202072594216369,
+      "min": 0.65,
+      "max": 1.0,
+      "values": [
+        1.0,
+        1.0,
+        0.65
+      ]
+    },
+    "mean_detection_f1": {
+      "mean": 0.8237710437710438,
+      "std": 0.24338237287007514,
+      "min": 0.5430303030303032,
+      "max": 0.9752525252525253,
+      "values": [
+        0.9530303030303031,
+        0.9752525252525253,
+        0.5430303030303032
+      ]
+    },
+    "pooled_precision": {
+      "mean": 0.8273427279081975,
+      "std": 0.16192014696124338,
+      "min": 0.6419753086419753,
+      "max": 0.9411764705882353,
+      "values": [
+        0.898876404494382,
+        0.9411764705882353,
+        0.6419753086419753
+      ]
+    },
+    "pooled_recall": {
+      "mean": 0.8833333333333333,
+      "std": 0.202072594216369,
+      "min": 0.65,
+      "max": 1.0,
+      "values": [
+        1.0,
+        1.0,
+        0.65
+      ]
+    },
+    "pooled_f1": {
+      "mean": 0.8541350882488006,
+      "std": 0.18064741603441858,
+      "min": 0.6459627329192547,
+      "max": 0.9696969696969697,
+      "values": [
+        0.9467455621301775,
+        0.9696969696969697,
+        0.6459627329192547
+      ]
+    },
+    "mean_false_positive_rate": {
+      "mean": 0.04479166666666667,
+      "std": 0.04018187817080398,
+      "min": 0.015625,
+      "max": 0.090625,
+      "values": [
+        0.028125,
+        0.015625,
+        0.090625
+      ]
+    },
+    "total_false_positives": {
+      "mean": 14.333333333333334,
+      "std": 12.858201014657272,
+      "min": 5.0,
+      "max": 29.0,
+      "values": [
+        9.0,
+        5.0,
+        29.0
+      ]
+    },
+    "total_false_negatives": {
+      "mean": 9.333333333333334,
+      "std": 16.165807537309522,
+      "min": 0.0,
+      "max": 28.0,
+      "values": [
+        0.0,
+        0.0,
+        28.0
+      ]
+    },
+    "non_iid_clients_removed": {
+      "mean": 14.333333333333334,
+      "std": 12.858201014657272,
+      "min": 5.0,
+      "max": 29.0,
+      "values": [
+        9.0,
+        5.0,
+        29.0
+      ]
+    },
+    "duration_seconds": {
+      "mean": 1156.6733333333332,
+      "std": 132.84888194235333,
+      "min": 1003.5,
+      "max": 1240.49,
+      "values": [
+        1003.5,
+        1226.03,
+        1240.49
+      ]
+    }
+  }
+}

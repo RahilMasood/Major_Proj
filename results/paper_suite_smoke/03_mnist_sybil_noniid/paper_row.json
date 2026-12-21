@@ -1,0 +1,190 @@
+{
+  "name": "sybil_noniid_mnist",
+  "folder": "results\\paper_suite_smoke\\03_mnist_sybil_noniid",
+  "dataset": "mnist",
+  "display_name": "MNIST",
+  "description": "Handwritten digit recognition (0\u20139). 60,000 training and 10,000 test greyscale 28\u00d728 images across 10 classes. Low intra-class variation makes it a strong federated baseline where a shallow CNN readily exceeds 97\u201399% accuracy under FedAvg.",
+  "num_clients": 10,
+  "num_rounds": 3,
+  "repeats": 1,
+  "num_attackers": 4,
+  "num_honest_clients": 6,
+  "true_malicious": [
+    0,
+    1,
+    3,
+    5
+  ],
+  "threshold_policy": {
+    "mode": "adaptive",
+    "configured_malicious": 0.55,
+    "configured_suspicious": 0.4,
+    "adaptive_score_z": 2.0,
+    "malicious_floor": 0.45,
+    "malicious_cap": 0.7,
+    "malicious_reason": "Adaptive score threshold (median + 2.0 robust \u03c3), clipped to [0.45, 0.70]. Chosen instead of a stringent fixed 0.62 so the cut tracks each round's score scale across MNIST / Fashion-MNIST / KMNIST / CIFAR-10, keeps honest Non-IID clients below the malicious line, and still removes coordinated Sybil / high-anomaly attackers. Floor 0.45 avoids flagging everyone in a quiet round; cap 0.70 prevents the rule from becoming lax when scores inflate.",
+    "suspicious_reason": "Suspicious band sits at 75% of the effective malicious cut (or the configured suspicious_threshold under fixed mode). These clients are logged but not removed by default, so a softer watch-list does not harm FedAvg accuracy.",
+    "sybil_similarity_mode": "adaptive",
+    "sybil_adaptive_z": 2.5,
+    "sybil_similarity_reason": "Sybil edge threshold is adaptive (median + 2.5 robust \u03c3 of off-diagonal pairwise cosines). Fixed 0.95 is dataset-/split-dependent and too stringent under Non-IID FL; 2.5\u03c3 keeps honest chance pairs below the cut while linking copy-groups."
+  },
+  "final_accuracy": 0.7285,
+  "pooled_precision": 0.0,
+  "pooled_recall": 0.0,
+  "pooled_f1": 0.0,
+  "mean_fpr": 0.2222222222222222,
+  "honest_removed": 4.0,
+  "total_false_negatives": 12,
+  "aggregate": {
+    "seed": {
+      "mean": 42.0,
+      "std": 0.0,
+      "min": 42.0,
+      "max": 42.0,
+      "values": [
+        42.0
+      ]
+    },
+    "final_accuracy": {
+      "mean": 0.7285,
+      "std": 0.0,
+      "min": 0.7285,
+      "max": 0.7285,
+      "values": [
+        0.7285
+      ]
+    },
+    "final_loss": {
+      "mean": 0.9246071472167968,
+      "std": 0.0,
+      "min": 0.9246071472167968,
+      "max": 0.9246071472167968,
+      "values": [
+        0.9246071472167968
+      ]
+    },
+    "final_macro_f1": {
+      "mean": 0.6480395637094672,
+      "std": 0.0,
+      "min": 0.6480395637094672,
+      "max": 0.6480395637094672,
+      "values": [
+        0.6480395637094672
+      ]
+    },
+    "best_accuracy": {
+      "mean": 0.7285,
+      "std": 0.0,
+      "min": 0.7285,
+      "max": 0.7285,
+      "values": [
+        0.7285
+      ]
+    },
+    "mean_detection_precision": {
+      "mean": 0.0,
+      "std": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "values": [
+        0.0
+      ]
+    },
+    "mean_detection_recall": {
+      "mean": 0.0,
+      "std": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "values": [
+        0.0
+      ]
+    },
+    "mean_detection_f1": {
+      "mean": 0.0,
+      "std": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "values": [
+        0.0
+      ]
+    },
+    "pooled_precision": {
+      "mean": 0.0,
+      "std": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "values": [
+        0.0
+      ]
+    },
+    "pooled_recall": {
+      "mean": 0.0,
+      "std": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "values": [
+        0.0
+      ]
+    },
+    "pooled_f1": {
+      "mean": 0.0,
+      "std": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "values": [
+        0.0
+      ]
+    },
+    "mean_false_positive_rate": {
+      "mean": 0.2222222222222222,
+      "std": 0.0,
+      "min": 0.2222222222222222,
+      "max": 0.2222222222222222,
+      "values": [
+        0.2222222222222222
+      ]
+    },
+    "total_false_positives": {
+      "mean": 4.0,
+      "std": 0.0,
+      "min": 4.0,
+      "max": 4.0,
+      "values": [
+        4.0
+      ]
+    },
+    "total_false_negatives": {
+      "mean": 12.0,
+      "std": 0.0,
+      "min": 12.0,
+      "max": 12.0,
+      "values": [
+        12.0
+      ]
+    },
+    "non_iid_clients_removed": {
+      "mean": 4.0,
+      "std": 0.0,
+      "min": 4.0,
+      "max": 4.0,
+      "values": [
+        4.0
+      ]
+    },
+    "duration_seconds": {
+      "mean": 140.77,
+      "std": 0.0,
+      "min": 140.77,
+      "max": 140.77,
+      "values": [
+        140.77
+      ]
+    }
+  },
+  "accuracy_reasons": [
+    "Accuracy stays high because digits are visually simple and well-separated. Small drops usually come from early-round poisoning before Sybil/malicious updates separate, or from Dirichlet Non-IID skew slowing convergence\u2014not from task hardness.",
+    "4 honest client-round(s) were removed (false positives), which can shrink useful gradient diversity and slightly hurt global accuracy under Non-IID data.",
+    "12 attacker client-round(s) were missed (false negatives). Residual poisoned updates that enter FedAvg bias the global model and reduce test accuracy, especially in early rounds before coordination/anomaly signals separate.",
+    "Mean false-positive rate was 0.222, indicating some over-filtering of honest updates."
+  ]
+}

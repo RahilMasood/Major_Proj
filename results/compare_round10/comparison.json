@@ -1,0 +1,53 @@
+[
+  {
+    "dataset": "mnist",
+    "final_accuracy": 0.9704,
+    "final_macro_f1": 0.9703029065006321,
+    "pooled_precision": 1.0,
+    "pooled_recall": 1.0,
+    "pooled_f1": 1.0,
+    "mean_fpr": 0.0,
+    "honest_removed": 0,
+    "true_malicious": [
+      0,
+      1,
+      6,
+      11
+    ],
+    "out_dir": "results\\compare\\mnist"
+  },
+  {
+    "dataset": "fashion_mnist",
+    "final_accuracy": 0.7933,
+    "final_macro_f1": 0.7854591766718293,
+    "pooled_precision": 1.0,
+    "pooled_recall": 1.0,
+    "pooled_f1": 1.0,
+    "mean_fpr": 0.0,
+    "honest_removed": 0,
+    "true_malicious": [
+      0,
+      1,
+      6,
+      11
+    ],
+    "out_dir": "results\\compare\\fashion_mnist"
+  },
+  {
+    "dataset": "cifar10",
+    "final_accuracy": 0.2832,
+    "final_macro_f1": 0.2252746824864988,
+    "pooled_precision": 0.7142857142857143,
+    "pooled_recall": 0.25,
+    "pooled_f1": 0.37037037037037035,
+    "mean_fpr": 0.03333333333333333,
+    "honest_removed": 2,
+    "true_malicious": [
+      0,
+      1,
+      6,
+      11
+    ],
+    "out_dir": "results\\compare\\cifar10"
+  }
+]

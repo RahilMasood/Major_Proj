@@ -1,0 +1,53 @@
+[
+  {
+    "dataset": "mnist",
+    "final_accuracy": 0.9776,
+    "final_macro_f1": 0.9773849570216215,
+    "pooled_precision": 1.0,
+    "pooled_recall": 0.9375,
+    "pooled_f1": 0.967741935483871,
+    "mean_fpr": 0.0,
+    "honest_removed": 0,
+    "true_malicious": [
+      0,
+      1,
+      7,
+      13
+    ],
+    "out_dir": "results\\compare\\mnist"
+  },
+  {
+    "dataset": "fashion_mnist",
+    "final_accuracy": 0.8371,
+    "final_macro_f1": 0.8308852537617584,
+    "pooled_precision": 1.0,
+    "pooled_recall": 1.0,
+    "pooled_f1": 1.0,
+    "mean_fpr": 0.0,
+    "honest_removed": 0,
+    "true_malicious": [
+      0,
+      1,
+      7,
+      13
+    ],
+    "out_dir": "results\\compare\\fashion_mnist"
+  },
+  {
+    "dataset": "kmnist",
+    "final_accuracy": 0.8968,
+    "final_macro_f1": 0.8969836265018524,
+    "pooled_precision": 1.0,
+    "pooled_recall": 1.0,
+    "pooled_f1": 1.0,
+    "mean_fpr": 0.0,
+    "honest_removed": 0,
+    "true_malicious": [
+      0,
+      1,
+      7,
+      13
+    ],
+    "out_dir": "results\\compare\\kmnist"
+  }
+]

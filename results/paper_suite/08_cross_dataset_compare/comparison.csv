@@ -1,0 +1,5 @@
+dataset,clients,honest,attackers,accuracy_%,macro_f1_%,det_precision,det_recall,det_f1,mean_FPR,honest_removed,true_attackers
+MNIST,20,16,4,97.56,97.54,1.000,1.000,1.000,0.000,0,0;1;7;13
+Fashion-MNIST,20,16,4,82.70,81.86,1.000,0.850,0.919,0.000,0,0;1;7;13
+Kuzushiji-MNIST (KMNIST),20,16,4,87.99,88.02,1.000,0.925,0.961,0.000,0,0;1;7;13
+CIFAR-10 (Sifaton / see-far-ten),20,16,4,41.66,39.49,0.909,1.000,0.952,0.025,4,0;1;7;13

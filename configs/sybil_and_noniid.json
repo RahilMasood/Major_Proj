@@ -1,0 +1,48 @@
+{
+  "name": "sybil_plus_noniid_honest",
+  "seed": 42,
+  "repeats": 1,
+  "federation": {
+    "num_clients": 20,
+    "num_rounds": 12,
+    "local_epochs": 5,
+    "batch_size": 32,
+    "lr": 0.01
+  },
+  "data": {
+    "dataset": "mnist",
+    "split": "dirichlet",
+    "dirichlet_alpha_min": 0.05,
+    "dirichlet_alpha_max": 3.0,
+    "train_fraction": 1.0
+  },
+  "attacks": {
+    "assignment": "spread",
+    "attacker_heterogeneity": "any",
+    "specs": [
+      {
+        "type": "sybil",
+        "params": {
+          "size": 3,
+          "payload": "label_flip",
+          "payload_params": { "mode": "reverse" },
+          "jitter": 0.0
+        }
+      },
+      {
+        "type": "grad_scale",
+        "count": 1,
+        "params": { "factor": 8.0 }
+      }
+    ]
+  },
+  "detection": {
+    "non_iid": { "source": "estimated" },
+    "sybil": { "mode": "group_evidence", "boost": 0.8 }
+  },
+  "aggregation": {
+    "method": "fedavg",
+    "filter_labels": ["malicious", "sybil"]
+  },
+  "output": { "include_client_detail": true }
+}

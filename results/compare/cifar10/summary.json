@@ -1,0 +1,193 @@
+{
+  "dataset": {
+    "name": "cifar10",
+    "channels": 3,
+    "image_size": 32,
+    "num_classes": 10,
+    "train_samples": 17488
+  },
+  "true_malicious": [
+    0,
+    1,
+    6,
+    11
+  ],
+  "sybil_groups": {
+    "0": [
+      1,
+      6,
+      11
+    ]
+  },
+  "non_iid_spread": {
+    "min": 0.1152,
+    "max": 0.5046,
+    "mean": 0.2526,
+    "std": 0.1181
+  },
+  "seed_summary": {
+    "seed": 42,
+    "final_accuracy": 0.2832,
+    "final_loss": 1.90452626953125,
+    "final_macro_f1": 0.2252746824864988,
+    "best_accuracy": 0.2832,
+    "mean_detection_precision": 0.8,
+    "mean_detection_recall": 0.25,
+    "mean_detection_f1": 0.37333333333333335,
+    "pooled_precision": 0.7142857142857143,
+    "pooled_recall": 0.25,
+    "pooled_f1": 0.37037037037037035,
+    "mean_false_positive_rate": 0.03333333333333333,
+    "total_false_positives": 2,
+    "total_false_negatives": 15,
+    "non_iid_clients_removed": 2,
+    "final_backdoor_success_rate": null,
+    "duration_seconds": 3183.26
+  },
+  "aggregate": {
+    "seed": {
+      "mean": 42.0,
+      "std": 0.0,
+      "min": 42.0,
+      "max": 42.0,
+      "values": [
+        42.0
+      ]
+    },
+    "final_accuracy": {
+      "mean": 0.2832,
+      "std": 0.0,
+      "min": 0.2832,
+      "max": 0.2832,
+      "values": [
+        0.2832
+      ]
+    },
+    "final_loss": {
+      "mean": 1.90452626953125,
+      "std": 0.0,
+      "min": 1.90452626953125,
+      "max": 1.90452626953125,
+      "values": [
+        1.90452626953125
+      ]
+    },
+    "final_macro_f1": {
+      "mean": 0.2252746824864988,
+      "std": 0.0,
+      "min": 0.2252746824864988,
+      "max": 0.2252746824864988,
+      "values": [
+        0.2252746824864988
+      ]
+    },
+    "best_accuracy": {
+      "mean": 0.2832,
+      "std": 0.0,
+      "min": 0.2832,
+      "max": 0.2832,
+      "values": [
+        0.2832
+      ]
+    },
+    "mean_detection_precision": {
+      "mean": 0.8,
+      "std": 0.0,
+      "min": 0.8,
+      "max": 0.8,
+      "values": [
+        0.8
+      ]
+    },
+    "mean_detection_recall": {
+      "mean": 0.25,
+      "std": 0.0,
+      "min": 0.25,
+      "max": 0.25,
+      "values": [
+        0.25
+      ]
+    },
+    "mean_detection_f1": {
+      "mean": 0.37333333333333335,
+      "std": 0.0,
+      "min": 0.37333333333333335,
+      "max": 0.37333333333333335,
+      "values": [
+        0.37333333333333335
+      ]
+    },
+    "pooled_precision": {
+      "mean": 0.7142857142857143,
+      "std": 0.0,
+      "min": 0.7142857142857143,
+      "max": 0.7142857142857143,
+      "values": [
+        0.7142857142857143
+      ]
+    },
+    "pooled_recall": {
+      "mean": 0.25,
+      "std": 0.0,
+      "min": 0.25,
+      "max": 0.25,
+      "values": [
+        0.25
+      ]
+    },
+    "pooled_f1": {
+      "mean": 0.37037037037037035,
+      "std": 0.0,
+      "min": 0.37037037037037035,
+      "max": 0.37037037037037035,
+      "values": [
+        0.37037037037037035
+      ]
+    },
+    "mean_false_positive_rate": {
+      "mean": 0.03333333333333333,
+      "std": 0.0,
+      "min": 0.03333333333333333,
+      "max": 0.03333333333333333,
+      "values": [
+        0.03333333333333333
+      ]
+    },
+    "total_false_positives": {
+      "mean": 2.0,
+      "std": 0.0,
+      "min": 2.0,
+      "max": 2.0,
+      "values": [
+        2.0
+      ]
+    },
+    "total_false_negatives": {
+      "mean": 15.0,
+      "std": 0.0,
+      "min": 15.0,
+      "max": 15.0,
+      "values": [
+        15.0
+      ]
+    },
+    "non_iid_clients_removed": {
+      "mean": 2.0,
+      "std": 0.0,
+      "min": 2.0,
+      "max": 2.0,
+      "values": [
+        2.0
+      ]
+    },
+    "duration_seconds": {
+      "mean": 3183.26,
+      "std": 0.0,
+      "min": 3183.26,
+      "max": 3183.26,
+      "values": [
+        3183.26
+      ]
+    }
+  }
+}

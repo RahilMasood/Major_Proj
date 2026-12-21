@@ -1,0 +1,56 @@
+{
+  "name": "Sybil group under genuine non-IID heterogeneity (adaptive thresholds)",
+  "seed": 42,
+  "repeats": 3,
+
+  "federation": {
+    "num_clients": 20,
+    "num_rounds": 20,
+    "local_epochs": 1,
+    "batch_size": 32,
+    "lr": 0.01
+  },
+
+  "data": {
+    "dataset": "mnist",
+    "split": "dirichlet",
+    "dirichlet_alpha_min": 0.02,
+    "dirichlet_alpha_max": 5.0,
+    "size_skew": 0.5
+  },
+
+  "attacks": {
+    "attacker_heterogeneity": "any",
+    "specs": [
+      {
+        "type": "sybil",
+        "params": {
+          "size": 4,
+          "payload": "label_flip",
+          "payload_params": { "mode": "reverse" },
+          "jitter": 0.15
+        }
+      }
+    ]
+  },
+
+  "detection": {
+    "normalization": "robust_absolute",
+    "threshold_mode": "adaptive",
+    "adaptive_score_z": 2.0,
+    "malicious_threshold": 0.55,
+    "suspicious_threshold": 0.40,
+    "malicious_threshold_floor": 0.45,
+    "malicious_threshold_cap": 0.70,
+    "malicious_threshold_reason": "Adaptive score threshold (median + 2.0 robust σ), clipped to [0.45, 0.70]. Replaces the old stringent fixed 0.62 so the cut tracks each round/dataset score scale while keeping honest Non-IID clients below the malicious line.",
+    "non_iid": { "source": "estimated" },
+    "sybil": {
+      "mode": "group_evidence",
+      "similarity_mode": "adaptive",
+      "adaptive_z": 3.0
+    }
+  },
+
+  "aggregation": { "method": "fedavg" },
+  "output": { "include_client_detail": true }
+}

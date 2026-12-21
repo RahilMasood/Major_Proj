@@ -1,0 +1,71 @@
+# Output index
+
+## tables
+- `results\sybil_and_noniid\round_metrics.csv`
+- `results\sybil_and_noniid\client_decisions.csv`
+
+## matrices
+- `results\sybil_and_noniid\matrices\feature_matrix_round_1.csv`
+- `results\sybil_and_noniid\matrices\signal_matrix_round_1.csv`
+- `results\sybil_and_noniid\matrices\similarity_round_1.csv`
+- `results\sybil_and_noniid\matrices\similarity_round_1.png`
+- `results\sybil_and_noniid\matrices\model_confusion_round_1.csv`
+- `results\sybil_and_noniid\matrices\feature_matrix_round_2.csv`
+- `results\sybil_and_noniid\matrices\signal_matrix_round_2.csv`
+- `results\sybil_and_noniid\matrices\similarity_round_2.csv`
+- `results\sybil_and_noniid\matrices\similarity_round_2.png`
+- `results\sybil_and_noniid\matrices\model_confusion_round_2.csv`
+- `results\sybil_and_noniid\matrices\feature_matrix_round_3.csv`
+- `results\sybil_and_noniid\matrices\signal_matrix_round_3.csv`
+- `results\sybil_and_noniid\matrices\similarity_round_3.csv`
+- `results\sybil_and_noniid\matrices\similarity_round_3.png`
+- `results\sybil_and_noniid\matrices\model_confusion_round_3.csv`
+- `results\sybil_and_noniid\matrices\feature_matrix_round_4.csv`
+- `results\sybil_and_noniid\matrices\signal_matrix_round_4.csv`
+- `results\sybil_and_noniid\matrices\similarity_round_4.csv`
+- `results\sybil_and_noniid\matrices\similarity_round_4.png`
+- `results\sybil_and_noniid\matrices\model_confusion_round_4.csv`
+- `results\sybil_and_noniid\matrices\feature_matrix_round_5.csv`
+- `results\sybil_and_noniid\matrices\signal_matrix_round_5.csv`
+- `results\sybil_and_noniid\matrices\similarity_round_5.csv`
+- `results\sybil_and_noniid\matrices\similarity_round_5.png`
+- `results\sybil_and_noniid\matrices\model_confusion_round_5.csv`
+- `results\sybil_and_noniid\matrices\feature_matrix_round_6.csv`
+- `results\sybil_and_noniid\matrices\signal_matrix_round_6.csv`
+- `results\sybil_and_noniid\matrices\similarity_round_6.csv`
+- `results\sybil_and_noniid\matrices\similarity_round_6.png`
+- `results\sybil_and_noniid\matrices\model_confusion_round_6.csv`
+- `results\sybil_and_noniid\matrices\feature_matrix_round_7.csv`
+- `results\sybil_and_noniid\matrices\signal_matrix_round_7.csv`
+- `results\sybil_and_noniid\matrices\similarity_round_7.csv`
+- `results\sybil_and_noniid\matrices\similarity_round_7.png`
+- `results\sybil_and_noniid\matrices\model_confusion_round_7.csv`
+- `results\sybil_and_noniid\matrices\feature_matrix_round_8.csv`
+- `results\sybil_and_noniid\matrices\signal_matrix_round_8.csv`
+- `results\sybil_and_noniid\matrices\similarity_round_8.csv`
+- `results\sybil_and_noniid\matrices\similarity_round_8.png`
+- `results\sybil_and_noniid\matrices\model_confusion_round_8.csv`
+
+## explanations
+- `results\sybil_and_noniid\explanations_all.txt`
+
+## figures
+- `results\sybil_and_noniid\figures\accuracy_loss.png`
+- `results\sybil_and_noniid\figures\detection_rates.png`
+- `results\sybil_and_noniid\figures\heterogeneity_vs_score.png`
+- `results\sybil_and_noniid\figures\non_iid_estimated_vs_true.png`
+- `results\sybil_and_noniid\figures\confusion_matrix.png`
+- `results\sybil_and_noniid\figures\extra\01_accuracy_loss.png`
+- `results\sybil_and_noniid\figures\extra\02_detection_per_round.png`
+- `results\sybil_and_noniid\figures\extra\03_roc_curve.png`
+- `results\sybil_and_noniid\figures\extra\04_precision_recall.png`
+- `results\sybil_and_noniid\figures\extra\05_score_distribution.png`
+- `results\sybil_and_noniid\figures\extra\06_heterogeneity_vs_score.png`
+- `results\sybil_and_noniid\figures\extra\07_threshold_sweep.png`
+- `results\sybil_and_noniid\figures\extra\08_client_score_heatmap.png`
+- `results\sybil_and_noniid\figures\extra\09_similarity_heatmap.png`
+- `results\sybil_and_noniid\figures\extra\11_confusion_matrix.png`
+
+## summary
+- `results\sybil_and_noniid\summary.json`
+- `results\sybil_and_noniid\SUMMARY.md`
